@@ -1,21 +1,24 @@
-import readInput from "../read-input.ts";
-import { Day } from "../structure-types.ts";
-// @deno-types="npm:@types/lodash"
-import _ from "npm:lodash";
+import readInput from '../read-input.ts';
+import { Day } from '../structure-types.ts';
+
+import _ from 'lodash';
 
 export const day10: Day = {
   '1': part1,
   '2': part2,
-}
+};
 
 function part1(): number {
   const [grid, trailHeads] = parseInput();
   let totalScore = 0;
   for (const trailHead of trailHeads) {
-    advanceTrail({
-      trailHead,
-      currentPoint: trailHead.startPoint,
-    }, grid);
+    advanceTrail(
+      {
+        trailHead,
+        currentPoint: trailHead.startPoint,
+      },
+      grid,
+    );
     const score = trailHead.visitedSummits.size;
     totalScore += score;
   }
@@ -26,10 +29,13 @@ function part2(): number {
   const [grid, trailHeads] = parseInput();
   let totalScore = 0;
   for (const trailHead of trailHeads) {
-    advanceTrail({
-      trailHead,
-      currentPoint: trailHead.startPoint,
-    }, grid);
+    advanceTrail(
+      {
+        trailHead,
+        currentPoint: trailHead.startPoint,
+      },
+      grid,
+    );
     const score = trailHead.trailsFinished;
     totalScore += score;
   }
@@ -43,18 +49,18 @@ type Point = {
   col: number;
   height: number;
   visited: boolean;
-}
+};
 
 type TrailHead = {
   startPoint: Point;
   visitedSummits: Set<Point>;
   trailsFinished: number;
-}
+};
 
 type Trail = {
   trailHead: TrailHead;
   currentPoint: Point;
-}
+};
 
 function advanceTrail(trail: Trail, grid: Grid) {
   const { trailHead, currentPoint } = trail;
@@ -69,10 +75,13 @@ function advanceTrail(trail: Trail, grid: Grid) {
   const nextHeight = height + 1;
   for (const adjacentPoint of adjacentPoints(currentPoint, grid)) {
     if (adjacentPoint.height === nextHeight) {
-      advanceTrail({
-        trailHead,
-        currentPoint: adjacentPoint,
-      }, grid);
+      advanceTrail(
+        {
+          trailHead,
+          currentPoint: adjacentPoint,
+        },
+        grid,
+      );
     }
   }
 }
@@ -91,16 +100,19 @@ function parseInput(): [Grid, TrailHead[], Set<Point>] {
   const input = readInput(2024, 10);
   const trailHeads: TrailHead[] = [];
   const summits = new Set<Point>();
-  const grid = input.split('\n').map((line, row) => line.split('').map((char, col) => {
-    const height = parseInt(char);
-    const point: Point = { row, col, height, visited: false };
-    if (height === 0) trailHeads.push({
-      startPoint: point,
-      visitedSummits: new Set(),
-      trailsFinished: 0,
-    } as TrailHead);
-    if (height === 9) summits.add(point);
-    return point;
-  }));
+  const grid = input.split('\n').map((line, row) =>
+    line.split('').map((char, col) => {
+      const height = parseInt(char);
+      const point: Point = { row, col, height, visited: false };
+      if (height === 0)
+        trailHeads.push({
+          startPoint: point,
+          visitedSummits: new Set(),
+          trailsFinished: 0,
+        } as TrailHead);
+      if (height === 9) summits.add(point);
+      return point;
+    }),
+  );
   return [grid, trailHeads, summits];
 }

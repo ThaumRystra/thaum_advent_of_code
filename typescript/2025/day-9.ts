@@ -1,12 +1,12 @@
-import readInput from "../read-input.ts";
-import { Day } from "../structure-types.ts";
-import { Heap } from "npm:heap-js";
-// @deno-types="npm:@types/lodash"
-import _ from "npm:lodash";
+import readInput from '../read-input.ts';
+import { Day } from '../structure-types.ts';
+import { Heap } from 'npm:heap-js';
+
+import _ from 'lodash';
 
 export const day9: Day = {
-  "1": part1,
-  "2": part2,
+  '1': part1,
+  '2': part2,
 };
 
 function part1(): number {
@@ -40,7 +40,7 @@ function part2(): number {
       return rect.area;
     }
   }
-  throw "no answer found";
+  throw 'no answer found';
 }
 
 type Point = {
@@ -59,8 +59,8 @@ type Rect = {
 };
 
 function parseInput(input: string): Point[] {
-  return input.split("\n").map((line) => {
-    const [x, y] = line.split(",");
+  return input.split('\n').map((line) => {
+    const [x, y] = line.split(',');
     return { x: Number.parseInt(x), y: Number.parseInt(y) };
   });
 }

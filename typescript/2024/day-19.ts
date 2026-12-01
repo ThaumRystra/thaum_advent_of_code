@@ -1,7 +1,7 @@
-import readInput from "../read-input.ts";
-import { Day } from "../structure-types.ts";
-// @deno-types="npm:@types/lodash"
-import _ from "npm:lodash";
+import readInput from '../read-input.ts';
+import { Day } from '../structure-types.ts';
+
+import _ from 'lodash';
 
 export const day19: Day = {
   '1': part1,
@@ -11,13 +11,15 @@ export const day19: Day = {
 function part1(): number {
   const [towelsInput, designs] = parseInput();
   const towels = keyMap(towelsInput);
-  const towelLengths: number[] = Object.keys(towels).map(Number).sort((a, b) => a - b);
+  const towelLengths: number[] = Object.keys(towels)
+    .map(Number)
+    .sort((a, b) => a - b);
   const maxTowelLength = towelLengths[towelLengths.length - 1];
   /**
    * Get all valid towels that can be used to make the start of a substring
    */
   const getValidTowels = _.memoize((subString: string): string[] => {
-    const validTowels: string[] = []
+    const validTowels: string[] = [];
     for (const length of towelLengths) {
       const towelToFind = subString.slice(0, length);
       if (towels[length].has(towelToFind)) {
@@ -35,7 +37,10 @@ function part1(): number {
     testCandidates: while (candidates.length) {
       const candidate = candidates.pop()!;
       visitedCandidates.add(candidate);
-      const subString = design.slice(candidate.length, candidate.length + maxTowelLength);
+      const subString = design.slice(
+        candidate.length,
+        candidate.length + maxTowelLength,
+      );
       const nextTowels = getValidTowels(subString);
       for (const towel of nextTowels) {
         const newCandidate = candidate + towel;
@@ -60,13 +65,15 @@ function part1(): number {
 function part2(): number {
   const [towelsInput, designs] = parseInput();
   const towels = keyMap(towelsInput);
-  const towelLengths: number[] = Object.keys(towels).map(Number).sort((a, b) => a - b);
+  const towelLengths: number[] = Object.keys(towels)
+    .map(Number)
+    .sort((a, b) => a - b);
   const maxTowelLength = towelLengths[towelLengths.length - 1];
   /**
    * Get all valid towels that can be used to make the start of a substring
    */
   const getValidTowels = _.memoize((subString: string): string[] => {
-    const validTowels: string[] = []
+    const validTowels: string[] = [];
     for (const length of towelLengths) {
       const towelToFind = subString.slice(0, length);
       if (towels[length].has(towelToFind)) {
@@ -88,16 +95,19 @@ function part2(): number {
       // And count the number of combinations the resulting string can be made of
       return count + countValidCombinations(newDesign);
     }, 0);
-  })
+  });
 
-  return designs.reduce((count, design) => count + countValidCombinations(design), 0);
+  return designs.reduce(
+    (count, design) => count + countValidCombinations(design),
+    0,
+  );
 }
 
 type SetsByLength = { [key: number]: Set<string> };
 
 function keyMap(towels: string[]): SetsByLength {
-  const arraysByLength = _.groupBy(towels, towel => towel.length);
-  return _.mapValues(arraysByLength, array => new Set(array));
+  const arraysByLength = _.groupBy(towels, (towel) => towel.length);
+  return _.mapValues(arraysByLength, (array) => new Set(array));
 }
 
 const _exampleInput = `
@@ -111,19 +121,25 @@ ubwu
 bwurrg
 brgr
 bbrgwb
-`
+`;
 
 const _exampleInput2 = `
 r, rb, rbub, bu, bur
 
 burg
-`
+`;
 
 function parseInput(): [string[], string[]] {
   const input = readInput(2024, 19);
   // const input = _exampleInput;
   const [towelsInput, designsInput] = input.split('\n\n');
-  const towels = towelsInput.trim().split(', ').map(towel => towel.trim());
-  const designs = designsInput.trim().split('\n').map(design => design.trim());
+  const towels = towelsInput
+    .trim()
+    .split(', ')
+    .map((towel) => towel.trim());
+  const designs = designsInput
+    .trim()
+    .split('\n')
+    .map((design) => design.trim());
   return [towels, designs];
 }

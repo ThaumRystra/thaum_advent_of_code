@@ -1,8 +1,8 @@
-import readInput from "../read-input.ts";
-import { Day } from "../structure-types.ts";
-// @deno-types="npm:@types/lodash"
-import _ from "npm:lodash";
-import { kCombinations } from "./util/combinations.ts";
+import readInput from '../read-input.ts';
+import { Day } from '../structure-types.ts';
+
+import _ from 'lodash';
+import { kCombinations } from './util/combinations.ts';
 
 export const day23: Day = {
   '1': part1,
@@ -11,7 +11,7 @@ export const day23: Day = {
 
 function part1() {
   const graph = parseInput();
-  return getTriplets(graph).filter(triplet => triplet.match(/^t|-t/)).length;
+  return getTriplets(graph).filter((triplet) => triplet.match(/^t|-t/)).length;
 }
 
 function part2(): string {
@@ -27,9 +27,18 @@ function bronK(graph: Graph) {
       return R;
     }
     for (const v of P) {
-      const result = bk1(R.union(new Set([v])), P.intersection(v.neighbours), X.intersection(v.neighbours));
+      const result = bk1(
+        R.union(new Set([v])),
+        P.intersection(v.neighbours),
+        X.intersection(v.neighbours),
+      );
       if (result) {
-        groups.push(Array.from(result).map(node => node.name).sort().join(','));
+        groups.push(
+          Array.from(result)
+            .map((node) => node.name)
+            .sort()
+            .join(','),
+        );
       }
       P.delete(v);
       X.add(v);
@@ -56,7 +65,7 @@ function getTriplets(graph: Graph): string[] {
       }
     }
   }
-  Object.values(graph.nodes).forEach(node => visitNode(node));
+  Object.values(graph.nodes).forEach((node) => visitNode(node));
   return Array.from(triplets);
 }
 
@@ -64,12 +73,12 @@ type Node = {
   name: string;
   neighbours: Set<Node>;
   component?: Set<string>;
-}
+};
 
 type Graph = {
   nodes: { [key: string]: Node };
   edgeSet: Set<[string, string]>;
-}
+};
 
 const _exampleInput = `
 kh-tc

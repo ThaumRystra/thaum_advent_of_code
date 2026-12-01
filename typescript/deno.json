@@ -6,6 +6,7 @@
     "@types/lodash": "npm:@types/lodash@^4.17.13",
     "dtk-z3-solver-deno-v2": "npm:dtk-z3-solver-deno-v2@^0.1.4",
     "heap-js": "npm:heap-js@^2.7.1",
+    "lodash": "npm:lodash@^4.18.1",
     "z3-solver": "npm:z3-solver@^4.15.4"
   }
 }

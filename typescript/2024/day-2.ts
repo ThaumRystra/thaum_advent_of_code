@@ -1,36 +1,39 @@
-import readInput from "../read-input.ts";
-import { Day } from "../structure-types.ts";
-// @deno-types="npm:@types/lodash"
-import _ from "npm:lodash";
+import readInput from '../read-input.ts';
+import { Day } from '../structure-types.ts';
+
+import _ from 'lodash';
 
 export const day2: Day = {
   '1': part1,
   '2': part2,
-}
+};
 
 function part1(): number {
-  return parse().map(checkLineSafety).reduce((total, safe) => safe[0] ? total + 1 : total, 0);
+  return parse()
+    .map(checkLineSafety)
+    .reduce((total, safe) => (safe[0] ? total + 1 : total), 0);
 }
 
 function part2(): number {
-  return parse().map((line) => {
-    const [safe, index] = checkLineSafety(line);
-    if (safe) return true;
-    // Try again removing the element at index
-    const safeWithoutI = checkWithoutElement(line, index);
-    if (safeWithoutI) return true;
-    // try again removing the element at index - 1
-    const safeWithoutI2 = checkWithoutElement(line, index - 1);
-    if (safeWithoutI2) return true;
+  return parse()
+    .map((line) => {
+      const [safe, index] = checkLineSafety(line);
+      if (safe) return true;
+      // Try again removing the element at index
+      const safeWithoutI = checkWithoutElement(line, index);
+      if (safeWithoutI) return true;
+      // try again removing the element at index - 1
+      const safeWithoutI2 = checkWithoutElement(line, index - 1);
+      if (safeWithoutI2) return true;
 
-    // try again removing the element at 0 and 1 because it may change whether the line is 
-    // increasing or not
-    const safeWithout0 = checkWithoutElement(line, 0);
-    if (safeWithout0) return true;
-    const safeWithout1 = checkWithoutElement(line, 1);
-    if (safeWithout1) return true;
-
-  }).reduce((total, safe) => safe ? total + 1 : total, 0);
+      // try again removing the element at 0 and 1 because it may change whether the line is
+      // increasing or not
+      const safeWithout0 = checkWithoutElement(line, 0);
+      if (safeWithout0) return true;
+      const safeWithout1 = checkWithoutElement(line, 1);
+      if (safeWithout1) return true;
+    })
+    .reduce((total, safe) => (safe ? total + 1 : total), 0);
 }
 
 function parse() {
@@ -41,7 +44,10 @@ function parse() {
   // 1 3 2 4 5
   // 8 6 4 4 1
   // 1 3 6 7 9`
-  return input.trim().split('\n').map(line => line.trim().split(/\s+/).map(Number));
+  return input
+    .trim()
+    .split('\n')
+    .map((line) => line.trim().split(/\s+/).map(Number));
 }
 
 function checkLineSafety(line: number[]): [false, number] | [true, null] {

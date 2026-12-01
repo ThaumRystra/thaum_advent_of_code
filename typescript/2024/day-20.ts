@@ -1,7 +1,7 @@
-import readInput from "../read-input.ts";
-import { Day } from "../structure-types.ts";
-// @deno-types="npm:@types/lodash"
-import _ from "npm:lodash";
+import readInput from '../read-input.ts';
+import { Day } from '../structure-types.ts';
+
+import _ from 'lodash';
 
 export const day20: Day = {
   '1': part1,
@@ -31,7 +31,7 @@ function part2(): number {
 type Coordinate = {
   row: number;
   col: number;
-}
+};
 
 type Point = Coordinate & {
   contents: ' ' | '#';
@@ -39,12 +39,17 @@ type Point = Coordinate & {
   distanceToCheatStart: number;
   prev?: Point;
   prevCheat?: Point;
-}
+};
 
 type Map = Point[][];
 
 // For part 1 we naively scan for cheats that go through 1 wall
-function scanForCheats(map: Map, raceStart: Point, raceEnd: Point, threshold = 0) {
+function scanForCheats(
+  map: Map,
+  raceStart: Point,
+  raceEnd: Point,
+  threshold = 0,
+) {
   let end = raceEnd;
   const cheatsOverThreshold = new Set<string>();
   while (end !== raceStart) {
@@ -52,7 +57,8 @@ function scanForCheats(map: Map, raceStart: Point, raceEnd: Point, threshold = 0
     for (const wall of walls) {
       const cheatStarts = getNeighbours(map, wall, ' ');
       for (const start of cheatStarts) {
-        const cheatEffectiveness = end.distanceToStart - start.distanceToStart - 2;
+        const cheatEffectiveness =
+          end.distanceToStart - start.distanceToStart - 2;
         if (cheatEffectiveness < threshold) {
           continue;
         }
@@ -84,11 +90,11 @@ type Cheat = {
   timeSaved: number;
   cheatStart: Point;
   cheatEnd: Point;
-}
+};
 
 function wallDijkstra(map: Map, start: Point): Cheat[] {
   // start is the cheat start Point
-  // Don't start with a full unvisited set, only add things to the unvisited set when they are 
+  // Don't start with a full unvisited set, only add things to the unvisited set when they are
   // seen as a neighbour, this reduces runtime by an order of magnitude
   const unvisited = new Set<Point>([start]);
   const visited = new Set<Point>();
@@ -97,8 +103,11 @@ function wallDijkstra(map: Map, start: Point): Cheat[] {
   while (unvisited.size) {
     // Get the point with the shortest distance to the start of the cheat
     let shortest: Point | undefined;
-    unvisited.forEach(point => {
-      if (!shortest || point.distanceToCheatStart < shortest.distanceToCheatStart) {
+    unvisited.forEach((point) => {
+      if (
+        !shortest ||
+        point.distanceToCheatStart < shortest.distanceToCheatStart
+      ) {
         shortest = point;
       }
     });
@@ -120,7 +129,9 @@ function wallDijkstra(map: Map, start: Point): Cheat[] {
     if (cost > 20) continue;
 
     // Otherwise keep tunnelling
-    const neighbours = getAllNeighbours(map, current).filter(neighbour => !visited.has(neighbour));
+    const neighbours = getAllNeighbours(map, current).filter(
+      (neighbour) => !visited.has(neighbour),
+    );
     for (const neighbour of neighbours) {
       if (neighbour.distanceToCheatStart > cost) {
         if (neighbour.distanceToCheatStart === Infinity) {
@@ -133,14 +144,16 @@ function wallDijkstra(map: Map, start: Point): Cheat[] {
   }
   // _printMap(map);
   // Once we are done, we have a list of all reachable path points from this cheat start point
-  const result = Array
-    .from(reachablePathPoints)
-    .map(point => ({
-      timeSaved: point.distanceToStart - start.distanceToStart - point.distanceToCheatStart,
+  const result = Array.from(reachablePathPoints)
+    .map((point) => ({
+      timeSaved:
+        point.distanceToStart -
+        start.distanceToStart -
+        point.distanceToCheatStart,
       cheatStart: start,
       cheatEnd: point,
     }))
-    .filter(cheat => cheat.timeSaved >= 100);
+    .filter((cheat) => cheat.timeSaved >= 100);
   // Clean up
   for (const point of visited) {
     point.prevCheat = undefined;
@@ -155,7 +168,7 @@ function getAllNeighbours(map: Map, point: Coordinate): Point[] {
     map[point.row + 1]?.[point.col],
     map[point.row][point.col - 1],
     map[point.row][point.col + 1],
-  ].filter(point => point !== undefined);
+  ].filter((point) => point !== undefined);
 }
 
 // #region Pathfinding
@@ -175,7 +188,9 @@ function dijkstra(map: Map, start: Point, end: Point) {
     if (current === end) {
       return;
     }
-    const neighbours = getNeighbours(map, current).filter(neighbour => !visited.has(neighbour));
+    const neighbours = getNeighbours(map, current).filter(
+      (neighbour) => !visited.has(neighbour),
+    );
     for (const neighbour of neighbours) {
       const cost = current.distanceToStart + 1;
       if (neighbour.distanceToStart > cost) {
@@ -191,7 +206,7 @@ function dijkstra(map: Map, start: Point, end: Point) {
 
 function getShortestInSet(set: Set<Point>): Point | undefined {
   let shortest: Point | undefined;
-  set.forEach(point => {
+  set.forEach((point) => {
     if (!shortest || point.distanceToStart < shortest.distanceToStart) {
       shortest = point;
     }
@@ -208,7 +223,7 @@ function getNeighbours(map: Map, point: Coordinate, contents = ' '): Point[] {
     map[point.row + 1]?.[point.col],
     map[point.row][point.col - 1],
     map[point.row][point.col + 1],
-  ].filter(point => point?.contents === contents);
+  ].filter((point) => point?.contents === contents);
 }
 
 const _exampleInput = `
@@ -227,29 +242,31 @@ const _exampleInput = `
 #.#.#.#.#.#.###
 #...#...#...###
 ###############
-`
+`;
 
 function parseInput(): [Map, Point, Point] {
   const input = readInput(2024, 20);
   // const input = _exampleInput;
   let start: Point | undefined;
   let end: Point | undefined;
-  const map: Map = input.split('\n').map((line, row) => line.split('').map((char, col): Point => {
-    const point: Point = {
-      row,
-      col,
-      contents: char === '#' ? '#' : ' ',
-      distanceToStart: Infinity,
-      distanceToCheatStart: Infinity,
-    }
-    if (char === 'S') {
-      start = point;
-    }
-    if (char === 'E') {
-      end = point;
-    }
-    return point;
-  }));
+  const map: Map = input.split('\n').map((line, row) =>
+    line.split('').map((char, col): Point => {
+      const point: Point = {
+        row,
+        col,
+        contents: char === '#' ? '#' : ' ',
+        distanceToStart: Infinity,
+        distanceToCheatStart: Infinity,
+      };
+      if (char === 'S') {
+        start = point;
+      }
+      if (char === 'E') {
+        end = point;
+      }
+      return point;
+    }),
+  );
   if (!start || !end) {
     throw new Error('start or end not found');
   }
@@ -268,46 +285,62 @@ function buildPath(endPoint: Point): Set<Point> {
 
 function _printMap(map: Point[][], endPoint?: Point) {
   const path = endPoint ? buildPath(endPoint) : new Set();
-  console.log(map.map(
-    row => row.map(cell => {
-      if (path.has(cell)) {
-        return 'O';
-      }
-      if (cell.contents === '#' && cell.prevCheat) {
-        if (cell.prevCheat.row < cell.row) {
-          return '↑';
-        }
-        if (cell.prevCheat.col > cell.col) {
-          return '→';
-        }
-        if (cell.prevCheat.row > cell.row) {
-          return '↓';
-        }
-        if (cell.prevCheat.col < cell.col) {
-          return '←';
-        }
-      }
-      switch (cell.contents) {
-        case ' ': return ' ';
-        case '#': return '#';
-      }
-    }).join('')
-  ).join('\n'));
+  console.log(
+    map
+      .map((row) =>
+        row
+          .map((cell) => {
+            if (path.has(cell)) {
+              return 'O';
+            }
+            if (cell.contents === '#' && cell.prevCheat) {
+              if (cell.prevCheat.row < cell.row) {
+                return '↑';
+              }
+              if (cell.prevCheat.col > cell.col) {
+                return '→';
+              }
+              if (cell.prevCheat.row > cell.row) {
+                return '↓';
+              }
+              if (cell.prevCheat.col < cell.col) {
+                return '←';
+              }
+            }
+            switch (cell.contents) {
+              case ' ':
+                return ' ';
+              case '#':
+                return '#';
+            }
+          })
+          .join(''),
+      )
+      .join('\n'),
+  );
 }
 
 function _printCheat(map: Point[][], start: Coordinate, end: Coordinate) {
-  console.log(map.map(
-    row => row.map(cell => {
-      if (cell.row === start.row && cell.col === start.col) {
-        return '1';
-      }
-      if (cell.row === end.row && cell.col === end.col) {
-        return '2';
-      }
-      switch (cell.contents) {
-        case ' ': return ' ';
-        case '#': return '#';
-      }
-    }).join('')
-  ).join('\n'));
+  console.log(
+    map
+      .map((row) =>
+        row
+          .map((cell) => {
+            if (cell.row === start.row && cell.col === start.col) {
+              return '1';
+            }
+            if (cell.row === end.row && cell.col === end.col) {
+              return '2';
+            }
+            switch (cell.contents) {
+              case ' ':
+                return ' ';
+              case '#':
+                return '#';
+            }
+          })
+          .join(''),
+      )
+      .join('\n'),
+  );
 }

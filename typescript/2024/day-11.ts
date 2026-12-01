@@ -1,12 +1,12 @@
-import readInput from "../read-input.ts";
-import { Day } from "../structure-types.ts";
-// @deno-types="npm:@types/lodash"
-import _ from "npm:lodash";
+import readInput from '../read-input.ts';
+import { Day } from '../structure-types.ts';
+
+import _ from 'lodash';
 
 export const day11: Day = {
   '1': part1,
   '2': part2,
-}
+};
 
 export const _exampleInput = [125, 17];
 
@@ -43,17 +43,21 @@ function part2(): number {
   let total = 0;
   const memo = {};
   for (const stone of stones) {
-    total += blinkAndCount(stone, 75, memo)
+    total += blinkAndCount(stone, 75, memo);
   }
   return total;
 }
 
-/* 
+/*
  * Count how many stones we have, step starts at the total number of iterations, and counts
  * down for each recursion using a memo to record the result of any stone number and step combo we
  * have already seen
  */
-function blinkAndCount(stone: number, step: number, memo: { [key: string]: number }): number {
+function blinkAndCount(
+  stone: number,
+  step: number,
+  memo: { [key: string]: number },
+): number {
   const key = `${stone}-${step}`;
   if (memo[key]) return memo[key];
 
@@ -71,7 +75,9 @@ function blinkAndCount(stone: number, step: number, memo: { [key: string]: numbe
     const halfway = str.length / 2;
     const left = parseInt(str.slice(0, halfway));
     const right = parseInt(str.slice(halfway));
-    const result = blinkAndCount(left, step - 1, memo) + blinkAndCount(right, step - 1, memo);
+    const result =
+      blinkAndCount(left, step - 1, memo) +
+      blinkAndCount(right, step - 1, memo);
     memo[key] = result;
     return result;
   }

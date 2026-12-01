@@ -1,11 +1,11 @@
-import readInput from "../read-input.ts";
-import { Day } from "../structure-types.ts";
-// @deno-types="npm:@types/lodash"
-import _ from "npm:lodash";
+import readInput from '../read-input.ts';
+import { Day } from '../structure-types.ts';
+
+import _ from 'lodash';
 
 export const day7: Day = {
-  "1": part1,
-  "2": part2,
+  '1': part1,
+  '2': part2,
 };
 
 function part1(): number {
@@ -17,14 +17,14 @@ function part1(): number {
       const cell = grid[row][col];
       // First propagate the beams from above
       const above = grid[row - 1]?.[col];
-      if (above && above.content !== "^" && above.hasBeam) cell.hasBeam = true;
+      if (above && above.content !== '^' && above.hasBeam) cell.hasBeam = true;
       // If this cell is a splitter, propagate left and right as well
-      if (cell.content === "^" && cell.hasBeam) {
+      if (cell.content === '^' && cell.hasBeam) {
         splits += 1;
         const left = grid[row][col - 1];
         const right = grid[row][col + 1];
-        if (left?.content === ".") left.hasBeam = true;
-        if (right?.content === ".") right.hasBeam = true;
+        if (left?.content === '.') left.hasBeam = true;
+        if (right?.content === '.') right.hasBeam = true;
       }
     }
   }
@@ -50,13 +50,13 @@ function part2(): number {
       memo.set(key, 1);
       return 1;
     }
-    if (next.content === ".") {
+    if (next.content === '.') {
       // There is a next cell, and it's empty, count the universes from there, store the answer
       const ans = countUniverses(row + 1, col);
       memo.set(key, ans);
       return ans;
     }
-    if (next.content === "^") {
+    if (next.content === '^') {
       // There is a next cell and it's a splitter, count the universes accessible from each side
       // and store the answer
       const ans =
@@ -68,7 +68,7 @@ function part2(): number {
     throw "didn't expect this content here";
   }
   // Figure out where we are starting
-  const startCol = grid[0].findIndex((cell) => cell.content === "S");
+  const startCol = grid[0].findIndex((cell) => cell.content === 'S');
   // Count the universes accessible from the start
   return countUniverses(0, startCol);
 }
@@ -78,47 +78,47 @@ type Row = Cell[];
 type Cell = Empty | Source | Splitter;
 
 type Empty = {
-  content: ".";
+  content: '.';
   hasBeam: boolean;
 };
 
 type Source = {
-  content: "S";
+  content: 'S';
   hasBeam: true;
 };
 
 type Splitter = {
-  content: "^";
+  content: '^';
   hasBeam: boolean;
 };
 
-const red = "\x1b[31m";
-const reset = "\x1b[0m";
+const red = '\x1b[31m';
+const reset = '\x1b[0m';
 function formatCell(cell: Cell): string {
-  if (cell.content === "S") return "S";
-  if (cell.content === "^") {
+  if (cell.content === 'S') return 'S';
+  if (cell.content === '^') {
     if (cell.hasBeam) {
       return `${red}^${reset}`;
     } else {
-      return "^";
+      return '^';
     }
   }
   if (cell.hasBeam) return `${red}|${reset}`;
-  return ".";
+  return '.';
 }
 
 function printGrid(grid: Grid) {
-  console.log(grid.map((row) => row.map(formatCell).join("")).join("\n"));
+  console.log(grid.map((row) => row.map(formatCell).join('')).join('\n'));
 }
 
 function parseInput(input: string): Grid {
-  return input.split("\n").map((line) =>
-    line.split("").map(
+  return input.split('\n').map((line) =>
+    line.split('').map(
       (char) =>
         ({
-          content: char as "S" | "." | "^",
-          hasBeam: char === "S",
-        } as Cell)
-    )
+          content: char as 'S' | '.' | '^',
+          hasBeam: char === 'S',
+        }) as Cell,
+    ),
   );
 }

@@ -1,12 +1,12 @@
-import readInput from "../read-input.ts";
-import { Day } from "../structure-types.ts";
-// @deno-types="npm:@types/lodash"
-import _ from "npm:lodash";
-import { Heap } from "npm:heap-js";
+import readInput from '../read-input.ts';
+import { Day } from '../structure-types.ts';
+
+import _ from 'lodash';
+import { Heap } from 'npm:heap-js';
 
 export const day8: Day = {
-  "1": part1,
-  "2": part2,
+  '1': part1,
+  '2': part2,
 };
 
 function part1(): number {
@@ -69,7 +69,7 @@ function part2(): number {
     });
     circuits.add(newCircuit);
   }
-  throw "Could not connect everything";
+  throw 'Could not connect everything';
 }
 
 type Junction = {
@@ -82,8 +82,8 @@ type Junction = {
 type Circuit = Set<Junction>;
 
 function parseInput(input: string): Junction[] {
-  return input.split("\n").map((line) => {
-    const [x, y, z] = line.split(",").map((str) => Number.parseInt(str));
+  return input.split('\n').map((line) => {
+    const [x, y, z] = line.split(',').map((str) => Number.parseInt(str));
     const junction: Junction = { x, y, z, circuit: new Set() };
     junction.circuit.add(junction);
     return junction;

@@ -1,18 +1,18 @@
-import readInput from "../read-input.ts";
-import { Day } from "../structure-types.ts";
-// @deno-types="npm:@types/lodash"
-import _ from "npm:lodash";
+import readInput from '../read-input.ts';
+import { Day } from '../structure-types.ts';
+
+import _ from 'lodash';
 
 export const day16: Day = {
   '1': part1,
   '2': part2,
-}
+};
 
 function part1(): number {
   const [map, start, end] = parseInput();
   const costs = getNeighbours(map, start)
-    .map(neighbour => step(map, start, '>', neighbour, 0, [start]))
-    .filter(cost => cost !== 'deadEnd')
+    .map((neighbour) => step(map, start, '>', neighbour, 0, [start]))
+    .filter((cost) => cost !== 'deadEnd')
     .sort((a, b) => a - b);
   tracePath(map, start, end);
   _printMap(map);
@@ -22,13 +22,21 @@ function part1(): number {
 function part2(): number {
   const [map, start] = parseInput();
   const costs = getNeighbours(map, start)
-    .map(neighbour => step(map, start, '>', neighbour, 0, [start]))
-    .filter(cost => cost !== 'deadEnd')
+    .map((neighbour) => step(map, start, '>', neighbour, 0, [start]))
+    .filter((cost) => cost !== 'deadEnd')
     .sort((a, b) => a - b);
   const lowestCost = costs[0];
   _printMap2(map, lowestCost);
   // count all points on complete paths with the lowest cost
-  return map.reduce((acc, row) => acc + row.reduce((acc, cell) => cell.onCompletePaths.has(lowestCost) ? acc + 1 : acc, 0), 0);
+  return map.reduce(
+    (acc, row) =>
+      acc +
+      row.reduce(
+        (acc, cell) => (cell.onCompletePaths.has(lowestCost) ? acc + 1 : acc),
+        0,
+      ),
+    0,
+  );
 }
 
 const _exampleInput = `
@@ -47,7 +55,7 @@ const _exampleInput = `
 #.###.#.#.#.#.#
 #S..#.....#...#
 ###############
-`
+`;
 
 const _example2 = `
 #################
@@ -67,12 +75,12 @@ const _example2 = `
 #.#.#.#########.#
 #S#.............#
 #################
-`
+`;
 
 type Coordinate = {
   row: number;
   col: number;
-}
+};
 
 type Direction = '^' | 'v' | '>' | '<';
 
@@ -80,23 +88,27 @@ type Visit = {
   distanceFromStart: number;
   direction: Direction;
   previous: Point;
-}
+};
 
 type Point = Coordinate & {
   contents: 'S' | '.' | '#' | 'E';
   visits: { [direction in Direction]: Visit };
   onFinalPath?: true;
   onCompletePaths: Set<number>;
-}
+};
 
 type Map = Point[][];
 
 function directionToCoord(direction: Direction): Coordinate {
   switch (direction) {
-    case '^': return { row: - 1, col: 0 };
-    case 'v': return { row: + 1, col: 0 };
-    case '>': return { row: 0, col: + 1 };
-    case '<': return { row: 0, col: - 1 };
+    case '^':
+      return { row: -1, col: 0 };
+    case 'v':
+      return { row: +1, col: 0 };
+    case '>':
+      return { row: 0, col: +1 };
+    case '<':
+      return { row: 0, col: -1 };
   }
 }
 
@@ -104,36 +116,60 @@ function add(a: Coordinate, b: Coordinate): Coordinate {
   return {
     row: a.row + b.row,
     col: a.col + b.col,
-  }
+  };
 }
 
 function _printMap(map: Map) {
-  console.log(map.map(row => row.map(cell => {
-    const cheapDirection = getCheapestVisit(cell);
-    if (cheapDirection && cell.onFinalPath) {
-      return cheapDirection
-    }
-    switch (cell.contents) {
-      case 'S': return 'S';
-      case '.': return ' ';
-      case '#': return '#';
-      case 'E': return 'E';
-    }
-  }).join('')).join('\n'));
+  console.log(
+    map
+      .map((row) =>
+        row
+          .map((cell) => {
+            const cheapDirection = getCheapestVisit(cell);
+            if (cheapDirection && cell.onFinalPath) {
+              return cheapDirection;
+            }
+            switch (cell.contents) {
+              case 'S':
+                return 'S';
+              case '.':
+                return ' ';
+              case '#':
+                return '#';
+              case 'E':
+                return 'E';
+            }
+          })
+          .join(''),
+      )
+      .join('\n'),
+  );
 }
 
 function _printMap2(map: Map, lowestCost: number) {
-  console.log(map.map(row => row.map(cell => {
-    if (cell.onCompletePaths.has(lowestCost)) {
-      return 'O';
-    }
-    switch (cell.contents) {
-      case 'S': return 'S';
-      case '.': return ' ';
-      case '#': return '#';
-      case 'E': return 'E';
-    }
-  }).join('')).join('\n'));
+  console.log(
+    map
+      .map((row) =>
+        row
+          .map((cell) => {
+            if (cell.onCompletePaths.has(lowestCost)) {
+              return 'O';
+            }
+            switch (cell.contents) {
+              case 'S':
+                return 'S';
+              case '.':
+                return ' ';
+              case '#':
+                return '#';
+              case 'E':
+                return 'E';
+            }
+          })
+          .join(''),
+      )
+      .join('\n'),
+  );
 }
 
 function getCheapestVisit(point: Point): Direction | undefined {
@@ -156,22 +192,24 @@ function parseInput(): [Map, Point, Point] {
   const input = readInput(2024, 16);
   let start: Point | undefined;
   let end: Point | undefined;
-  const map: Map = input.split('\n').map((line, row) => line.split('').map((char, col): Point => {
-    const point: Point = {
-      row,
-      col,
-      contents: char as Point['contents'],
-      visits: {} as Point['visits'],
-      onCompletePaths: new Set(),
-    }
-    if (char === 'S') {
-      start = point;
-    }
-    if (char === 'E') {
-      end = point;
-    }
-    return point;
-  }));
+  const map: Map = input.split('\n').map((line, row) =>
+    line.split('').map((char, col): Point => {
+      const point: Point = {
+        row,
+        col,
+        contents: char as Point['contents'],
+        visits: {} as Point['visits'],
+        onCompletePaths: new Set(),
+      };
+      if (char === 'S') {
+        start = point;
+      }
+      if (char === 'E') {
+        end = point;
+      }
+      return point;
+    }),
+  );
   if (!start || !end) {
     throw new Error('start or end not found');
   }
@@ -180,7 +218,14 @@ function parseInput(): [Map, Point, Point] {
 
 // Optimisation knowing that our answer in part 1 was around 100k we can discard longer paths
 let lowestCostFinalPath = 200000;
-function step(map: Map, point: Point, currentDirection: Direction, direction: Direction, totalCost: number, path: Point[]): number | 'deadEnd' {
+function step(
+  map: Map,
+  point: Point,
+  currentDirection: Direction,
+  direction: Direction,
+  totalCost: number,
+  path: Point[],
+): number | 'deadEnd' {
   const nextCoord = add(point, directionToCoord(direction));
   const next = map[nextCoord.row]?.[nextCoord.col];
   if (!next) return 'deadEnd';
@@ -201,7 +246,7 @@ function step(map: Map, point: Point, currentDirection: Direction, direction: Di
   };
   // We found the exit!
   if (next.contents === 'E') {
-    // mark all points as having a path of this cost 
+    // mark all points as having a path of this cost
     for (const point of path) {
       point.onCompletePaths.add(distanceFromStart);
     }
@@ -212,10 +257,12 @@ function step(map: Map, point: Point, currentDirection: Direction, direction: Di
   }
   // Otherwise propagate from the next point
   const costs = getNeighbours(map, next)
-    .map(neighbour => {
-      return step(map, next, direction, neighbour, distanceFromStart, [...path])
+    .map((neighbour) => {
+      return step(map, next, direction, neighbour, distanceFromStart, [
+        ...path,
+      ]);
     })
-    .filter(cost => cost !== 'deadEnd')
+    .filter((cost) => cost !== 'deadEnd')
     .sort((a, b) => a - b);
   if (costs.length === 0) {
     return 'deadEnd';
@@ -225,7 +272,7 @@ function step(map: Map, point: Point, currentDirection: Direction, direction: Di
 
 function getNeighbours(map: Map, point: Point): Direction[] {
   const directions: Direction[] = ['^', 'v', '>', '<'];
-  return directions.flatMap(direction => {
+  return directions.flatMap((direction) => {
     const coord = add(point, directionToCoord(direction));
     const nextPoint = map[coord.row]?.[coord.col];
     if (nextPoint?.contents && nextPoint.contents !== '#') {
@@ -242,10 +289,10 @@ function getCost(current: Direction, next: Direction): number {
   }
   // 180 deg turn
   if (
-    current === '^' && next === 'v'
-    || current === 'v' && next === '^'
-    || current === '>' && next === '<'
-    || current === '<' && next === '>'
+    (current === '^' && next === 'v') ||
+    (current === 'v' && next === '^') ||
+    (current === '>' && next === '<') ||
+    (current === '<' && next === '>')
   ) {
     return 2001;
   }
@@ -276,9 +323,13 @@ function tracePath(map: Map, start: Point, end: Point) {
 
 function reverse(direction: Direction): Direction {
   switch (direction) {
-    case '^': return 'v';
-    case 'v': return '^';
-    case '>': return '<';
-    case '<': return '>';
+    case '^':
+      return 'v';
+    case 'v':
+      return '^';
+    case '>':
+      return '<';
+    case '<':
+      return '>';
   }
 }

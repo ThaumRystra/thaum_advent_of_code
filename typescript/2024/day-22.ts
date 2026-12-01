@@ -1,7 +1,7 @@
-import readInput from "../read-input.ts";
-import { Day } from "../structure-types.ts";
-// @deno-types="npm:@types/lodash"
-import _ from "npm:lodash";
+import readInput from '../read-input.ts';
+import { Day } from '../structure-types.ts';
+
+import _ from 'lodash';
 
 const input = readInput(2024, 22);
 const _exampleInput = `
@@ -17,7 +17,7 @@ const _exampleInput2 = `
 2024
 `.trim();
 
-const startingNumbers = input.split('\n').map(line => BigInt(line));
+const startingNumbers = input.split('\n').map((line) => BigInt(line));
 
 export const day22: Day = {
   '1': part1,
@@ -51,7 +51,8 @@ function part2(): bigint {
       const price = secret % 10n;
       const priceChange = price - lastPrice;
       sequence.push(priceChange);
-      if (i > 4) { // For smaller i we don't have enough changes to make a sequence
+      if (i > 4) {
+        // For smaller i we don't have enough changes to make a sequence
         // Remove the oldest price
         sequence.shift();
         const sequenceKey = sequence.join(',');
@@ -63,7 +64,7 @@ function part2(): bigint {
           sequencePriceTotals[sequenceKey] ??= 0n;
           sequencePriceTotals[sequenceKey] += price;
         }
-      };
+      }
       lastPrice = price;
       secret = nextSecret(secret);
     }

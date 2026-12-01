@@ -1,12 +1,12 @@
-import readInput from "../read-input.ts";
-import { Day } from "../structure-types.ts";
-// @deno-types="npm:@types/lodash"
-import _ from "npm:lodash";
+import readInput from '../read-input.ts';
+import { Day } from '../structure-types.ts';
+
+import _ from 'lodash';
 
 export const day17: Day = {
   '1': part1,
   '2': part2,
-}
+};
 
 function part1(): string {
   const computer = parseInput();
@@ -35,7 +35,7 @@ function part2(): string {
     computer.C = 0n;
     computer.instructionPointer = 0n;
     computer.output = [];
-  }
+  };
   const answers = [];
   let iteration = 0;
   const candidateTumblers: number[][] = [[]];
@@ -57,7 +57,9 @@ function part2(): string {
       const lengthDiff = computer.program.length - computer.output.length;
       if (lengthDiff < 0) continue;
       console.log(computer.program.join(','));
-      console.log([...new Array(lengthDiff).fill(' '), computer.output].join(' '));
+      console.log(
+        [...new Array(lengthDiff).fill(' '), computer.output].join(' '),
+      );
       if (computer.output[0] !== computer.program[lengthDiff]) {
         continue testI;
       }
@@ -72,7 +74,10 @@ function part2(): string {
 }
 
 function compute(computer: Computer) {
-  while (computer.instructionPointer < computer.program.length && computer.instructionPointer >= 0) {
+  while (
+    computer.instructionPointer < computer.program.length &&
+    computer.instructionPointer >= 0
+  ) {
     const instructionPointer = Number(computer.instructionPointer);
     const opCode = computer.program[instructionPointer];
     const operand = computer.program[instructionPointer + 1];
@@ -122,8 +127,8 @@ B = 0 XOR C
 
 */
 
-
-const re = /Register A: (\d+)\nRegister B: (\d+)\nRegister C: (\d+)\n\nProgram: (.+)/;
+const re =
+  /Register A: (\d+)\nRegister B: (\d+)\nRegister C: (\d+)\n\nProgram: (.+)/;
 
 function parseInput(): Computer {
   const input = readInput(2024, 17);
@@ -132,7 +137,7 @@ function parseInput(): Computer {
   // const input = _exampleInput3;
   const [_str, aInput, bInput, cInput, programInput] = input.match(re)!;
   return makeComputer({
-    program: programInput.split(',').map(str => BigInt(str) as number3),
+    program: programInput.split(',').map((str) => BigInt(str) as number3),
     A: BigInt(aInput),
     B: BigInt(bInput),
     C: BigInt(cInput),
@@ -148,7 +153,7 @@ type Computer = {
   program: number3[];
   output: bigint[];
   instructionPointer: bigint;
-}
+};
 
 function makeComputer(computer: Partial<Computer>): Computer {
   return {
@@ -159,19 +164,29 @@ function makeComputer(computer: Partial<Computer>): Computer {
     output: [],
     instructionPointer: 0n,
     ...computer,
-  }
+  };
 }
 
-function getOpCodeFunction(opCode: number3): (computer: Computer, operand: number3) => void {
+function getOpCodeFunction(
+  opCode: number3,
+): (computer: Computer, operand: number3) => void {
   switch (opCode) {
-    case 0n: return adv;
-    case 1n: return bxl;
-    case 2n: return bst;
-    case 3n: return jnz;
-    case 4n: return bxc;
-    case 5n: return out;
-    case 6n: return bdv;
-    case 7n: return cdv;
+    case 0n:
+      return adv;
+    case 1n:
+      return bxl;
+    case 2n:
+      return bst;
+    case 3n:
+      return jnz;
+    case 4n:
+      return bxc;
+    case 5n:
+      return out;
+    case 6n:
+      return bdv;
+    case 7n:
+      return cdv;
   }
 }
 
@@ -256,10 +271,14 @@ function _printProgram(computer: Computer) {
     const operand = computer.program[i + 1];
     const opCodeFunction = getOpCodeFunction(opCode);
     if ([bxl, jnz, bxc].includes(opCodeFunction)) {
-      console.log(`${opCodeFunction.name} ${operand} // ${comment(opCodeFunction.name, operand.toString())}`);
+      console.log(
+        `${opCodeFunction.name} ${operand} // ${comment(opCodeFunction.name, operand.toString())}`,
+      );
     } else {
       const combo = comboToString(operand);
-      console.log(`${opCodeFunction.name} ${combo} // ${comment(opCodeFunction.name, combo)}`);
+      console.log(
+        `${opCodeFunction.name} ${combo} // ${comment(opCodeFunction.name, combo)}`,
+      );
     }
   }
   console.log('\n');
@@ -288,14 +307,22 @@ function comboToString(operand: number3): string {
 
 function comment(fnName: string, opString: string): string {
   switch (fnName) {
-    case 'adv': return `A = A / 2^${opString}`;
-    case 'bdv': return `B = A / 2^${opString}`;
-    case 'cdv': return `C = A / 2^${opString}`;
-    case 'bxl': return `B = B XOR ${opString}`;
-    case 'bst': return `B = ${opString} % 8`;
-    case 'jnz': return `If A !== 0, jump to ${opString}`;
-    case 'bxc': return 'B = B XOR C';
-    case 'out': return 'Output B % 8';
+    case 'adv':
+      return `A = A / 2^${opString}`;
+    case 'bdv':
+      return `B = A / 2^${opString}`;
+    case 'cdv':
+      return `C = A / 2^${opString}`;
+    case 'bxl':
+      return `B = B XOR ${opString}`;
+    case 'bst':
+      return `B = ${opString} % 8`;
+    case 'jnz':
+      return `If A !== 0, jump to ${opString}`;
+    case 'bxc':
+      return 'B = B XOR C';
+    case 'out':
+      return 'Output B % 8';
   }
   throw new Error('Unknown function: ' + fnName);
 }

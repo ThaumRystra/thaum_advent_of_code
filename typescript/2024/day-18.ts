@@ -1,29 +1,38 @@
-import readInput from "../read-input.ts";
-import { Day } from "../structure-types.ts";
-// @deno-types="npm:@types/lodash"
-import _ from "npm:lodash";
+import readInput from '../read-input.ts';
+import { Day } from '../structure-types.ts';
+
+import _ from 'lodash';
 
 export const day18: Day = {
   '1': part1,
   '2': part2,
-}
+};
 
 type Coordinate = {
   row: number;
   col: number;
-}
+};
 
 type Point = Coordinate & {
   contents: ' ' | '#';
   distanceToStart: number;
   prev?: Point;
-}
+};
 
 function part1() {
   const size: Coordinate = { row: 71, col: 71 };
-  const map = new Array(size.row).fill(0).map(() => new Array(size.col).fill(0))
-    .map((r, row) => r
-      .map((_c, col): Point => ({ row, col, contents: ' ', distanceToStart: Infinity }))
+  const map = new Array(size.row)
+    .fill(0)
+    .map(() => new Array(size.col).fill(0))
+    .map((r, row) =>
+      r.map(
+        (_c, col): Point => ({
+          row,
+          col,
+          contents: ' ',
+          distanceToStart: Infinity,
+        }),
+      ),
     );
   const walls = parseInput();
   for (let i = 0; i < 1024 && i < walls.length; i++) {
@@ -39,9 +48,18 @@ function part1() {
 
 function part2() {
   const size: Coordinate = { row: 71, col: 71 };
-  const map = new Array(size.row).fill(0).map(() => new Array(size.col).fill(0))
-    .map((r, row) => r
-      .map((_c, col): Point => ({ row, col, contents: ' ', distanceToStart: Infinity }))
+  const map = new Array(size.row)
+    .fill(0)
+    .map(() => new Array(size.col).fill(0))
+    .map((r, row) =>
+      r.map(
+        (_c, col): Point => ({
+          row,
+          col,
+          contents: ' ',
+          distanceToStart: Infinity,
+        }),
+      ),
     );
   const walls = parseInput();
   // We know we had a path at 1024, so add those walls already
@@ -65,7 +83,7 @@ function part2() {
         path = buildPath(end);
       } catch (e) {
         console.log(e);
-        return `${wall.col},${wall.row}`
+        return `${wall.col},${wall.row}`;
       }
     }
     _printMap(map, end);
@@ -98,7 +116,9 @@ function dijkstra(map: Point[][], start: Point, end: Point) {
     if (current === end) {
       return;
     }
-    const neighbours = getNeighbours(map, current).filter(neighbour => !visited.has(neighbour));
+    const neighbours = getNeighbours(map, current).filter(
+      (neighbour) => !visited.has(neighbour),
+    );
     for (const neighbour of neighbours) {
       const cost = current.distanceToStart + 1;
       if (neighbour.distanceToStart > cost) {
@@ -111,7 +131,7 @@ function dijkstra(map: Point[][], start: Point, end: Point) {
 
 function getShortestInSet(set: Set<Point>): Point | undefined {
   let shortest: Point | undefined;
-  set.forEach(point => {
+  set.forEach((point) => {
     if (!shortest || point.distanceToStart < shortest.distanceToStart) {
       shortest = point;
     }
@@ -129,7 +149,7 @@ function getNeighbours(map: Point[][], point: Coordinate): Point[] {
     map[point.row + 1]?.[point.col],
     map[point.row][point.col - 1],
     map[point.row][point.col + 1],
-  ].filter(point => point?.contents === ' ');
+  ].filter((point) => point?.contents === ' ');
 }
 
 function addWall(map: Point[][], wall: Coordinate) {
@@ -151,17 +171,25 @@ function buildPath(endPoint: Point): Set<Point> {
 
 function _printMap(map: Point[][], endPoint?: Point) {
   const path = endPoint ? buildPath(endPoint) : new Set();
-  console.log(map.map(
-    row => row.map(cell => {
-      if (path.has(cell)) {
-        return 'O';
-      }
-      switch (cell.contents) {
-        case ' ': return ' ';
-        case '#': return '#';
-      }
-    }).join('')
-  ).join('\n'));
+  console.log(
+    map
+      .map((row) =>
+        row
+          .map((cell) => {
+            if (path.has(cell)) {
+              return 'O';
+            }
+            switch (cell.contents) {
+              case ' ':
+                return ' ';
+              case '#':
+                return '#';
+            }
+          })
+          .join(''),
+      )
+      .join('\n'),
+  );
 }
 
 const _exampleInput = `
@@ -195,8 +223,11 @@ const _exampleInput = `
 function parseInput(): Coordinate[] {
   const input = readInput(2024, 18);
   // const input = _exampleInput;
-  return input.split('\n').map(line => {
-    const [col, row] = line.trim().split(',').map(str => Number(str));
+  return input.split('\n').map((line) => {
+    const [col, row] = line
+      .trim()
+      .split(',')
+      .map((str) => Number(str));
     return { row, col };
   });
 }

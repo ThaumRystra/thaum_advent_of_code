@@ -1,12 +1,12 @@
-import readInput from "../read-input.ts";
-import { Day } from "../structure-types.ts";
-// @deno-types="npm:@types/lodash"
-import _ from "npm:lodash";
+import readInput from '../read-input.ts';
+import { Day } from '../structure-types.ts';
+
+import _ from 'lodash';
 
 export const day9: Day = {
   '1': part1,
   '2': part2,
-}
+};
 
 function part1(): number {
   const disk = parseInput();
@@ -60,7 +60,7 @@ function part2(): number {
       // Append the extra space to the end of the data
       disk.splice(j + 1, 0, {
         size: extraSpace,
-        type: 'space'
+        type: 'space',
       });
       break;
     }
@@ -75,7 +75,7 @@ const exampleInput = `2333133121414131402`;
 function checkSum(disk: Disk): number {
   let sum = 0;
   for (let i = 0; i < disk.length; i++) {
-    const num = disk[i]
+    const num = disk[i];
     if (num === '.') continue;
     sum += num * i;
   }
@@ -90,13 +90,13 @@ function parseInput(): Disk {
   return _.chunk(input, 2).flatMap(([block, space], index) => {
     return [
       ...new Array(parseInt(block ?? 0)).fill(index),
-      ...new Array(parseInt(space ?? 0)).fill('.')
+      ...new Array(parseInt(space ?? 0)).fill('.'),
     ];
   });
 }
 
-type Space = { size: number, type: 'space' }
-type Data = { size: number, dataIndex: number, type: 'data' }
+type Space = { size: number; type: 'space' };
+type Data = { size: number; dataIndex: number; type: 'data' };
 
 type Disk2 = (Data | Space)[];
 
@@ -109,7 +109,7 @@ function parseInput2(): Disk2 {
     const spaceNum = parseInt(space ?? 0);
     const content = [
       { size: blockNum, dataIndex: index, type: 'data' } as Data,
-      { size: spaceNum, type: 'space' } as Space
+      { size: spaceNum, type: 'space' } as Space,
     ];
     currentIndex += blockNum + spaceNum;
     return content;
@@ -117,7 +117,7 @@ function parseInput2(): Disk2 {
 }
 
 function realiseDisk2(disk: Disk2): Disk {
-  return disk.flatMap(block => {
+  return disk.flatMap((block) => {
     if (block.type === 'space') return new Array(block.size ?? 0).fill('.');
     return new Array(block.size ?? 0).fill(block.dataIndex);
   });

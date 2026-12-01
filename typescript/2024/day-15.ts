@@ -1,19 +1,27 @@
-import readInput from "../read-input.ts";
-import { Day } from "../structure-types.ts";
-// @deno-types="npm:@types/lodash"
-import _ from "npm:lodash";
+import readInput from '../read-input.ts';
+import { Day } from '../structure-types.ts';
+
+import _ from 'lodash';
 
 export const day15: Day = {
   '1': part1,
   '2': part2,
-}
+};
 
 function part1(): number {
   const [map, instructions, robot] = parseInput();
   for (const instruction of instructions) {
     move(map, instruction, robot);
   }
-  return map.reduce((acc, row) => acc + row.reduce((acc, cell) => cell.contents === 'box' ? boxGPS(cell) + acc : acc, 0), 0);
+  return map.reduce(
+    (acc, row) =>
+      acc +
+      row.reduce(
+        (acc, cell) => (cell.contents === 'box' ? boxGPS(cell) + acc : acc),
+        0,
+      ),
+    0,
+  );
 }
 
 function part2(): number {
@@ -23,7 +31,7 @@ function part2(): number {
   const robot = {
     row: robotOriginal.row,
     col: robotOriginal.col * 2,
-  }
+  };
   for (const instruction of instructions) {
     move2(map, instruction, robot);
     const boxCount = countBoxes(map);
@@ -62,12 +70,12 @@ function sumBoxGPS(map: Point2[][]): number {
 
 type Point = Coordinate & {
   contents: 'box' | 'wall' | 'empty' | 'robot';
-}
+};
 
 type Coordinate = {
   row: number;
   col: number;
-}
+};
 
 function boxGPS(coord: Coordinate): number {
   return coord.row * 100 + coord.col;
@@ -97,65 +105,82 @@ vvv<<^>^v^^><<>>><>^<<><^vv^^<>vvv<>><^^v>^>vv<>v<<<<v<^v>^<^^>>>^<v<v
 <><^^>^^^<><vvvvv^v<v<<>^v<v>v<<^><<><<><<<^^<<<^<<>><<><^^^>^^<>^>v<>
 ^^>vv<^v^v<vv>^<><v<^v>^^^>>>^^vvv^>vvv<>>>^<^>>>>>^<<^v>^vvv<>^<><<v>
 v^^>>><<^^<>>^v^<v^vv<>v^<<>^<^v^v><^<<<><<^<v><v<>vv>>v><v^<vv<>v^<<^
-`
+`;
 
 function parseInput(): [Point[][], Instruction[], Coordinate] {
   const input = readInput(2024, 15);
   // const input = _exampleInput.trim();
-  const [mapString, instructionsString] = input.split('\n\n').map(str => str.trim());
+  const [mapString, instructionsString] = input
+    .split('\n\n')
+    .map((str) => str.trim());
   let robot: Coordinate | undefined;
-  const map: Point[][] = mapString
-    .split('\n')
-    .map((line, row) => line
-      .split('')
-      .map((char, col) => {
-        if (char === '@') {
-          robot = { row, col };
-        }
-        return {
-          row,
-          col,
-          contents: char === '#' ? 'wall' : char === 'O' ? 'box' : char === '@' ? 'robot' : 'empty'
-        }
-      })
-    );
+  const map: Point[][] = mapString.split('\n').map((line, row) =>
+    line.split('').map((char, col) => {
+      if (char === '@') {
+        robot = { row, col };
+      }
+      return {
+        row,
+        col,
+        contents:
+          char === '#'
+            ? 'wall'
+            : char === 'O'
+              ? 'box'
+              : char === '@'
+                ? 'robot'
+                : 'empty',
+      };
+    }),
+  );
   if (!robot) {
     throw new Error('robot not found');
   }
   const instructions: Instruction[] = instructionsString
     .split('\n')
-    .flatMap(line => line
-      .split('')
-      .map(char => char as Instruction)
-    );
+    .flatMap((line) => line.split('').map((char) => char as Instruction));
   return [map, instructions, robot];
 }
 
 function contentsToString(contents: Point['contents']): string {
   switch (contents) {
-    case 'box': return 'O';
-    case 'wall': return '#';
-    case 'empty': return '.';
-    case 'robot': return '@';
+    case 'box':
+      return 'O';
+    case 'wall':
+      return '#';
+    case 'empty':
+      return '.';
+    case 'robot':
+      return '@';
   }
 }
 
 function _printMap(map: Point[][]) {
-  console.log(map.map(row => row.map(cell => contentsToString(cell.contents)).join('')).join('\n'));
+  console.log(
+    map
+      .map((row) => row.map((cell) => contentsToString(cell.contents)).join(''))
+      .join('\n'),
+  );
 }
 
 function _printMap2(map: Point2[][], instruction?: Instruction) {
-  console.log(map.map(row => row.map(
-    cell => {
-      if (instruction && cell.contents === '@') {
-        return instruction;
-      }
-      if (cell.contents === '.') {
-        return ' '
-      }
-      return cell.contents
-    }
-  ).join('')).join('\n'));
+  console.log(
+    map
+      .map((row) =>
+        row
+          .map((cell) => {
+            if (instruction && cell.contents === '@') {
+              return instruction;
+            }
+            if (cell.contents === '.') {
+              return ' ';
+            }
+            return cell.contents;
+          })
+          .join(''),
+      )
+      .join('\n'),
+  );
 }
 
 /**
@@ -203,19 +228,37 @@ function getDirection(instruction: Instruction): Coordinate {
 }
 
 type Point2 = Coordinate & {
-  contents: '#' | '.' | '@' | '[' | ']'
+  contents: '#' | '.' | '@' | '[' | ']';
 };
 
 function widenMap(map: Point[][]): Point2[][] {
-  return map.map((line, row) => line.flatMap((cell, oldCol): [Point2, Point2] => {
-    const col = oldCol * 2;
-    switch (cell.contents) {
-      case 'box': return [{ row, col, contents: '[' }, { row, col: col + 1, contents: ']' }];
-      case 'wall': return [{ row, col, contents: '#' }, { row, col: col + 1, contents: '#' }];
-      case 'empty': return [{ row, col, contents: '.' }, { row, col: col + 1, contents: '.' }];
-      case 'robot': return [{ row, col, contents: '@' }, { row, col: col + 1, contents: '.' }];
-    }
-  }));
+  return map.map((line, row) =>
+    line.flatMap((cell, oldCol): [Point2, Point2] => {
+      const col = oldCol * 2;
+      switch (cell.contents) {
+        case 'box':
+          return [
+            { row, col, contents: '[' },
+            { row, col: col + 1, contents: ']' },
+          ];
+        case 'wall':
+          return [
+            { row, col, contents: '#' },
+            { row, col: col + 1, contents: '#' },
+          ];
+        case 'empty':
+          return [
+            { row, col, contents: '.' },
+            { row, col: col + 1, contents: '.' },
+          ];
+        case 'robot':
+          return [
+            { row, col, contents: '@' },
+            { row, col: col + 1, contents: '.' },
+          ];
+      }
+    }),
+  );
 }
 
 type Box = [Point2, Point2];
@@ -223,14 +266,26 @@ type Box = [Point2, Point2];
 /**
  * Get all the boxes that would have to be moved to move this box
  */
-function getBoxesToMove(map: Point2[][], instruction: Instruction, box: Box): Box[] | 'notPossible' {
+function getBoxesToMove(
+  map: Point2[][],
+  instruction: Instruction,
+  box: Box,
+): Box[] | 'notPossible' {
   let nextPoints: Point2[] = [];
   const [left, right] = box;
   switch (instruction) {
-    case '^': nextPoints = [map[left.row - 1][left.col], map[right.row - 1][right.col]]; break;
-    case '<': nextPoints = [map[left.row][left.col - 1]]; break;
-    case 'v': nextPoints = [map[left.row + 1][left.col], map[right.row + 1][right.col]]; break;
-    case '>': nextPoints = [map[right.row][right.col + 1]]; break;
+    case '^':
+      nextPoints = [map[left.row - 1][left.col], map[right.row - 1][right.col]];
+      break;
+    case '<':
+      nextPoints = [map[left.row][left.col - 1]];
+      break;
+    case 'v':
+      nextPoints = [map[left.row + 1][left.col], map[right.row + 1][right.col]];
+      break;
+    case '>':
+      nextPoints = [map[right.row][right.col + 1]];
+      break;
   }
   let nextBoxes: Box[] = [];
   for (const point of nextPoints) {
@@ -248,7 +303,10 @@ function getBoxesToMove(map: Point2[][], instruction: Instruction, box: Box): Bo
     }
   }
   // deduplicate new boxes
-  nextBoxes = _.uniqBy(nextBoxes, ([left, right]) => 10000 * boxGPS(left) + boxGPS(right));
+  nextBoxes = _.uniqBy(
+    nextBoxes,
+    ([left, right]) => 10000 * boxGPS(left) + boxGPS(right),
+  );
   const boxesToMove: Box[] = [box];
   for (const nextBox of nextBoxes) {
     const result = getBoxesToMove(map, instruction, nextBox);
@@ -281,7 +339,7 @@ function move2(map: Point2[][], instruction: Instruction, robot: Coordinate) {
     throw new Error('Sir, a second robot has hit the warehouse');
   }
   // Box
-  let box: Box
+  let box: Box;
   if (nextSquare.contents === '[') {
     box = [nextSquare, map[nextSquare.row][nextSquare.col + 1]];
   } else {
@@ -293,8 +351,13 @@ function move2(map: Point2[][], instruction: Instruction, robot: Coordinate) {
   }
   // Sort the boxes to move so that we move the ones that are furthest away from the robot first
   boxesToMove
-    .sort(([a], [b]) => (b.row * direction.row + b.col * direction.col) - (a.row * direction.row + a.col * direction.col))
-    .forEach(box => moveBox(map, box, direction));
+    .sort(
+      ([a], [b]) =>
+        b.row * direction.row +
+        b.col * direction.col -
+        (a.row * direction.row + a.col * direction.col),
+    )
+    .forEach((box) => moveBox(map, box, direction));
   // move the robot
   nextSquare.contents = '@';
   currentSquare.contents = '.';

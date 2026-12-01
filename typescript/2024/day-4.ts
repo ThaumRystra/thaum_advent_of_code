@@ -1,12 +1,11 @@
-import readInput from "../read-input.ts";
-import { Day } from "../structure-types.ts";
-// @deno-types="npm:@types/lodash"
-import _ from "npm:lodash";
+import readInput from '../read-input.ts';
+import { Day } from '../structure-types.ts';
+import _ from 'lodash';
 
 export const day4: Day = {
   '1': part1,
   '2': part2,
-}
+};
 
 function part1(): number {
   const input = readInput(2024, 4).split('\n');
@@ -16,9 +15,19 @@ function part1(): number {
     const potentialWords = findSecondLetters(input, XLocation, 'M');
     for (const potentialWord of potentialWords) {
       const mIndex = potentialWord.index;
-      const aIndex = findNextLetter(input, mIndex, 'A', potentialWord.direction);
+      const aIndex = findNextLetter(
+        input,
+        mIndex,
+        'A',
+        potentialWord.direction,
+      );
       if (aIndex === null) continue;
-      const sIndex = findNextLetter(input, aIndex, 'S', potentialWord.direction);
+      const sIndex = findNextLetter(
+        input,
+        aIndex,
+        'S',
+        potentialWord.direction,
+      );
       if (sIndex === null) continue;
       wordCount++;
     }
@@ -37,16 +46,19 @@ function part2(): number {
 }
 
 function isXMas(input: string[], index: [number, number]): boolean {
-  const surroundingLetters = surroundingLetterIndices(index).map(letterIndex => input[letterIndex[0]]?.[letterIndex[1]]);
+  const surroundingLetters = surroundingLetterIndices(index).map(
+    (letterIndex) => input[letterIndex[0]]?.[letterIndex[1]],
+  );
   return (
-    (surroundingLetters[0] === 'M' && surroundingLetters[oppositeDirection(0)] === 'S')
-    ||
-    (surroundingLetters[0] === 'S' && surroundingLetters[oppositeDirection(0)] === 'M')
-  ) && (
-      (surroundingLetters[2] === 'M' && surroundingLetters[oppositeDirection(2)] === 'S')
-      ||
-      (surroundingLetters[2] === 'S' && surroundingLetters[oppositeDirection(2)] === 'M')
-    );
+    ((surroundingLetters[0] === 'M' &&
+      surroundingLetters[oppositeDirection(0)] === 'S') ||
+      (surroundingLetters[0] === 'S' &&
+        surroundingLetters[oppositeDirection(0)] === 'M')) &&
+    ((surroundingLetters[2] === 'M' &&
+      surroundingLetters[oppositeDirection(2)] === 'S') ||
+      (surroundingLetters[2] === 'S' &&
+        surroundingLetters[oppositeDirection(2)] === 'M'))
+  );
 }
 
 /**
@@ -56,7 +68,7 @@ function isXMas(input: string[], index: [number, number]): boolean {
  * 5 6 7
  * If we find one character in a direction, the next character must be found in the same
  * direction
- * 
+ *
  * In this string with line length x:
  * 0123\n
  * 4567\n
@@ -68,21 +80,30 @@ function isXMas(input: string[], index: [number, number]): boolean {
 
 /**
  * Finds the next letter and returns the index of the letter and the direction from the start letter
-*/
+ */
 function findSecondLetters(
-  input: string[], index: [number, number], letterToFind: string): { index: [number, number], direction: number }[] {
-  return surroundingLetterIndices(index).map((letterIndex, direction) => {
-    const letter = input[letterIndex[0]]?.[letterIndex[1]];
-    if (letter === letterToFind) {
-      return { index: letterIndex, direction };
-    }
-    return null;
-  }).filter(element => element !== null);
+  input: string[],
+  index: [number, number],
+  letterToFind: string,
+): { index: [number, number]; direction: number }[] {
+  return surroundingLetterIndices(index)
+    .map((letterIndex, direction) => {
+      const letter = input[letterIndex[0]]?.[letterIndex[1]];
+      if (letter === letterToFind) {
+        return { index: letterIndex, direction };
+      }
+      return null;
+    })
+    .filter((element) => element !== null);
 }
 
 function findNextLetter(
-  input: string[], index: [number, number], letter: string, direction: number): [number, number] | null {
-  const [line, col] = directionToIndex(direction, index)
+  input: string[],
+  index: [number, number],
+  letter: string,
+  direction: number,
+): [number, number] | null {
+  const [line, col] = directionToIndex(direction, index);
   if (input[line]?.[col] === letter) {
     return [line, col];
   }
@@ -109,7 +130,10 @@ function oppositeDirection(direction: number): number {
   }
 }
 
-function directionToIndex(direction: number, index: [number, number]): [number, number] {
+function directionToIndex(
+  direction: number,
+  index: [number, number],
+): [number, number] {
   switch (direction) {
     case 0:
       return [index[0] - 1, index[1] - 1];
@@ -143,10 +167,15 @@ function directionToIndex(direction: number, index: [number, number]): [number, 
  * i+x-1, i+x, i+x+1
  */
 function surroundingLetterIndices(index: [number, number]) {
-  return [0, 1, 2, 3, 4, 5, 6, 7].map(direction => directionToIndex(direction, index));
+  return [0, 1, 2, 3, 4, 5, 6, 7].map((direction) =>
+    directionToIndex(direction, index),
+  );
 }
 
-function findAllInstancesOfLetter(input: string[], letter: string): [number, number][] {
+function findAllInstancesOfLetter(
+  input: string[],
+  letter: string,
+): [number, number][] {
   const indices: [number, number][] = [];
   for (let row = 0; row < input.length; row++) {
     for (let col = 0; col < input[row].length; col++) {

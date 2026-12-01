@@ -1,7 +1,7 @@
-import readInput from "../read-input.ts";
-import { Day } from "../structure-types.ts";
-// @deno-types="npm:@types/lodash"
-import _ from "npm:lodash";
+import readInput from '../read-input.ts';
+import { Day } from '../structure-types.ts';
+
+import _ from 'lodash';
 
 export const day25: Day = {
   '1': part1,
@@ -77,7 +77,7 @@ function parseInput(): [Key[], Lock[]] {
 
   const keys: Key[] = [];
   const locks: Lock[] = [];
-  input.split('\n\n').forEach(str => {
+  input.split('\n\n').forEach((str) => {
     // count the hashes in columns
     const tumblers: number[] = [];
     const lines = str.trim().split('\n');
@@ -85,7 +85,7 @@ function parseInput(): [Key[], Lock[]] {
       let count = 0;
       for (let row = 1; row < lines.length - 1; row++) {
         if (lines[row][col] === '#') {
-          count += 1
+          count += 1;
         }
       }
       tumblers.push(count);
@@ -93,7 +93,7 @@ function parseInput(): [Key[], Lock[]] {
     if (lines[0][0] === '#') {
       locks.push(tumblers as Lock);
     } else {
-      keys.push(tumblers as Key)
+      keys.push(tumblers as Key);
     }
   });
   return [keys, locks];

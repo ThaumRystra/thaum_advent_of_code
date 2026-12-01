@@ -1,8 +1,8 @@
-import readInput from "../read-input.ts";
-import { Day } from "../structure-types.ts";
-// @deno-types="npm:@types/lodash"
-import _ from "npm:lodash";
-import { kCombinations } from "./util/combinations.ts";
+import readInput from '../read-input.ts';
+import { Day } from '../structure-types.ts';
+
+import _ from 'lodash';
+import { kCombinations } from './util/combinations.ts';
 
 export const day24: Day = {
   '1': part1,
@@ -14,7 +14,7 @@ type Wire = {
   value: boolean | undefined;
   gateIn?: Gate;
   gatesOut: Gate[];
-}
+};
 
 type Gate = {
   key: string;
@@ -22,16 +22,16 @@ type Gate = {
   output: Wire;
   operation: 'AND' | 'OR' | 'XOR';
   suspicion: number;
-}
+};
 
 function part1() {
   const [wiresById] = parseInput();
   const binary = Object.values(wiresById)
-    .filter(wire => wire.name.startsWith('z'))
+    .filter((wire) => wire.name.startsWith('z'))
     .sort((a, b) => a.name.localeCompare(b.name))
     .reverse()
-    .map(wire => resolveWire(wire, wiresById))
-    .map(result => result ? '1' : '0')
+    .map((wire) => resolveWire(wire, wiresById))
+    .map((result) => (result ? '1' : '0'))
     .join('');
   return parseInt(binary, 2);
 }
@@ -42,7 +42,7 @@ function part1() {
  */
 function part2() {
   const [wiresById, gates] = parseInput();
-  // Apply the best swaps we've found before 
+  // Apply the best swaps we've found before
   swapWires('nqk', 'z07', wiresById);
   swapWires('fpq', 'z24', wiresById);
   swapWires('fgt', 'pcp', wiresById);
@@ -50,19 +50,28 @@ function part2() {
 
   scoreAccuracy(wiresById, true);
   // Get a list of all the suspicious gates
-  const susGates = gates.sort((a, b) => b.suspicion - a.suspicion).filter(gate => gate.suspicion > 0)
+  const susGates = gates
+    .sort((a, b) => b.suspicion - a.suspicion)
+    .filter((gate) => gate.suspicion > 0);
 
   const baseAccuracy = scoreAccuracy(wiresById);
   console.log(`Base accuracy: ${baseAccuracy}\n`);
   if (!susGates.length) {
     console.log('No suspicious gates found');
-    return ['nqk', 'z07', 'fpq', 'z24', 'fgt', 'pcp', 'srn', 'z32'].sort().join(',');
+    return ['nqk', 'z07', 'fpq', 'z24', 'fgt', 'pcp', 'srn', 'z32']
+      .sort()
+      .join(',');
   }
   console.log('sus gates:');
-  console.log(susGates.map(gate => `${gate.output.name}: ${gate.suspicion}`).join('\n'));
-  const goodSwaps: { swap: [string, string], accuracyGain: bigint }[] = [];
+  console.log(
+    susGates.map((gate) => `${gate.output.name}: ${gate.suspicion}`).join('\n'),
+  );
+  const goodSwaps: { swap: [string, string]; accuracyGain: bigint }[] = [];
   // get all possible sets of 8 wires in the sus set
-  const allSwaps = kCombinations(susGates.map(gate => gate.output.name), 2);
+  const allSwaps = kCombinations(
+    susGates.map((gate) => gate.output.name),
+    2,
+  );
   let progress = 0;
   const total = allSwaps.length;
   for (const swap of allSwaps) {
@@ -73,15 +82,22 @@ function part2() {
     // console.log(`New accuracy: ${newAccuracy}`);
     progress++;
     if (progress % 100 === 0) {
-      console.log(`${progress}/${total}  ${Math.round(progress / total * 100)}% `);
+      console.log(
+        `${progress}/${total}  ${Math.round((progress / total) * 100)}% `,
+      );
     }
     if (newAccuracy > baseAccuracy) {
       console.log(swap.join(',') + '  ' + (newAccuracy - baseAccuracy));
-      goodSwaps.push({ swap: [swap[0], swap[1]], accuracyGain: newAccuracy - baseAccuracy });
+      goodSwaps.push({
+        swap: [swap[0], swap[1]],
+        accuracyGain: newAccuracy - baseAccuracy,
+      });
     }
   }
   goodSwaps.sort((a, b) => Number(b.accuracyGain - a.accuracyGain));
-  return goodSwaps.map(swap => swap.swap.join(',') + '  ' + swap.accuracyGain).join('\n');
+  return goodSwaps
+    .map((swap) => swap.swap.join(',') + '  ' + swap.accuracyGain)
+    .join('\n');
 }
 
 const testSet = (() => {
@@ -94,7 +110,10 @@ const testSet = (() => {
   return set;
 })();
 
-function scoreAccuracy(wiresById: { [key: string]: Wire }, markSus = false): bigint {
+function scoreAccuracy(
+  wiresById: { [key: string]: Wire },
+  markSus = false,
+): bigint {
   let accuracy = 0n;
   for (let i = 0; i < testSet.length; i++) {
     [
@@ -124,10 +143,13 @@ function scoreAccuracy(wiresById: { [key: string]: Wire }, markSus = false): big
           const incorrectBitsBin = toBinary(incorrectBits);
           for (let i = 0; i < incorrectBitsBin.length; i++) {
             if (incorrectBitsBin[i] === '1') {
-              const gateIndex = `${incorrectBitsBin.length - i - 1}`.padStart(2, '0');
+              const gateIndex = `${incorrectBitsBin.length - i - 1}`.padStart(
+                2,
+                '0',
+              );
               console.log(`Gate z${gateIndex} is sus`);
               const gates = getAllDependencies(wiresById[`z${gateIndex}`]);
-              gates.forEach(gate => gate.suspicion++);
+              gates.forEach((gate) => gate.suspicion++);
             }
           }
         }
@@ -139,11 +161,18 @@ function scoreAccuracy(wiresById: { [key: string]: Wire }, markSus = false): big
   return accuracy;
 }
 
-function swapWires(left: string, right: string, wiresById: { [key: string]: Wire }) {
+function swapWires(
+  left: string,
+  right: string,
+  wiresById: { [key: string]: Wire },
+) {
   const leftWire = wiresById[left];
   const rightWire = wiresById[right];
   if (!leftWire || !rightWire) throw new Error('Wire not found');
-  const [leftGate, rightGate] = [wiresById[left].gateIn, wiresById[right].gateIn];
+  const [leftGate, rightGate] = [
+    wiresById[left].gateIn,
+    wiresById[right].gateIn,
+  ];
   if (!leftGate || !rightGate) return;
   leftWire.gateIn = rightGate;
   rightWire.gateIn = leftGate;
@@ -155,18 +184,21 @@ function swapWires(left: string, right: string, wiresById: { [key: string]: Wire
  * We know that
  * - when the answer is wrong the swapped gates will have different outputs
  * - if a given bit in the answer is wrong, one of the swapped gates will be in the chain of gates that feed into it
- * 
+ *
  * Strategy 1: test a lot of answers, and for all incorrect bits, increase our suspicion on the gates
  * that bits depend on
  */
 
-function wiresToNumber(wiresById: { [key: string]: Wire }, prefix: string): bigint {
+function wiresToNumber(
+  wiresById: { [key: string]: Wire },
+  prefix: string,
+): bigint {
   const binary = Object.values(wiresById)
-    .filter(wire => wire.name.startsWith(prefix))
+    .filter((wire) => wire.name.startsWith(prefix))
     .sort((a, b) => a.name.localeCompare(b.name))
     .reverse()
-    .map(wire => resolveWire(wire, wiresById))
-    .map(result => result ? '1' : '0')
+    .map((wire) => resolveWire(wire, wiresById))
+    .map((result) => (result ? '1' : '0'))
     .join('');
   return BigInt(parseInt(binary, 2));
 }
@@ -194,14 +226,18 @@ function setInputs(wiresById: { [key: string]: Wire }, x: bigint, y: bigint) {
 }
 
 function clearState(wiresById: { [key: string]: Wire }) {
-  Object.values(wiresById).forEach(wire => wire.value = undefined);
+  Object.values(wiresById).forEach((wire) => (wire.value = undefined));
 }
 
-function setInput(wiresById: { [key: string]: Wire }, prefix: 'x' | 'y', value: bigint) {
+function setInput(
+  wiresById: { [key: string]: Wire },
+  prefix: 'x' | 'y',
+  value: bigint,
+) {
   const binary = toBinary(value);
   const wires = Object.values(wiresById)
-    .filter(wire => wire.name.startsWith(prefix))
-    .sort((a, b) => a.name.localeCompare(b.name))
+    .filter((wire) => wire.name.startsWith(prefix))
+    .sort((a, b) => a.name.localeCompare(b.name));
   // .reverse();
   if (binary.length > wires.length) {
     throw new Error('Too many bits');
@@ -217,7 +253,11 @@ function setInput(wiresById: { [key: string]: Wire }, prefix: 'x' | 'y', value: 
   }
 }
 
-function resolveWire(wire: Wire, wiresById: { [key: string]: Wire }, wiresInProgress: Set<string> = new Set()): boolean {
+function resolveWire(
+  wire: Wire,
+  wiresById: { [key: string]: Wire },
+  wiresInProgress: Set<string> = new Set(),
+): boolean {
   if (wire.value !== undefined) {
     return wire.value;
   }
@@ -230,7 +270,11 @@ function resolveWire(wire: Wire, wiresById: { [key: string]: Wire }, wiresInProg
   return wire.value;
 }
 
-function resolveGate(gate: Gate, wiresById: { [key: string]: Wire }, wiresInProgress: Set<string>): boolean {
+function resolveGate(
+  gate: Gate,
+  wiresById: { [key: string]: Wire },
+  wiresInProgress: Set<string>,
+): boolean {
   const [wire1, wire2] = gate.inputs;
   const wire1Value = resolveWire(wire1, wiresById, wiresInProgress);
   const wire2Value = resolveWire(wire2, wiresById, wiresInProgress);
@@ -319,24 +363,43 @@ x05 AND y05 -> z00
 function parseInput(): [{ [key: string]: Wire }, Gate[]] {
   const input = readInput(2024, 24);
   // const input = _exampleInput;
-  const [startingValues, gatesInput] = input.split('\n\n').map(str => str.trim());
+  const [startingValues, gatesInput] = input
+    .split('\n\n')
+    .map((str) => str.trim());
   const startingValuesDict: { [key: string]: boolean } = {};
-  startingValues.split('\n').map(line => line.split(': ')).forEach(([key, value]) => {
-    startingValuesDict[key] = Boolean(value === '1');
-  });
+  startingValues
+    .split('\n')
+    .map((line) => line.split(': '))
+    .forEach(([key, value]) => {
+      startingValuesDict[key] = Boolean(value === '1');
+    });
   const wiresById: { [key: string]: Wire } = {};
-  const gates = gatesInput.split('\n').map(line => {
-    const [wire1, op, wire2, _arrrow, wire3] = line.split(' ').map(str => str.trim());
-    wiresById[wire1] ??= { name: wire1, value: startingValuesDict[wire1], gatesOut: [] };
-    wiresById[wire2] ??= { name: wire2, value: startingValuesDict[wire2], gatesOut: [] };
-    wiresById[wire3] ??= { name: wire3, value: startingValuesDict[wire3], gatesOut: [] };
+  const gates = gatesInput.split('\n').map((line) => {
+    const [wire1, op, wire2, _arrrow, wire3] = line
+      .split(' ')
+      .map((str) => str.trim());
+    wiresById[wire1] ??= {
+      name: wire1,
+      value: startingValuesDict[wire1],
+      gatesOut: [],
+    };
+    wiresById[wire2] ??= {
+      name: wire2,
+      value: startingValuesDict[wire2],
+      gatesOut: [],
+    };
+    wiresById[wire3] ??= {
+      name: wire3,
+      value: startingValuesDict[wire3],
+      gatesOut: [],
+    };
     const gate: Gate = {
       key: line,
       inputs: [wiresById[wire1], wiresById[wire2]],
       output: wiresById[wire3],
       operation: op as 'AND' | 'OR' | 'XOR',
       suspicion: 0,
-    }
+    };
     wiresById[wire1].gatesOut.push(gate);
     wiresById[wire2].gatesOut.push(gate);
     if (wiresById[wire3].gateIn && wiresById[wire3].gateIn !== gate) {

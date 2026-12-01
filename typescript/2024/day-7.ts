@@ -1,12 +1,12 @@
-import readInput from "../read-input.ts";
-import { Day } from "../structure-types.ts";
-// @deno-types="npm:@types/lodash"
-import _ from "npm:lodash";
+import readInput from '../read-input.ts';
+import { Day } from '../structure-types.ts';
+
+import _ from 'lodash';
 
 export const day7: Day = {
   '1': part1,
   '2': part2,
-}
+};
 
 function part1(): number {
   const tests = parseInput();
@@ -19,11 +19,14 @@ function part2(): number {
 }
 
 type Test = {
-  result: number,
-  values: number[],
-}
+  result: number;
+  values: number[];
+};
 
-function totalPassingTests(tests: Test[], getOpCombs: (length: number) => Operator[][]): number {
+function totalPassingTests(
+  tests: Test[],
+  getOpCombs: (length: number) => Operator[][],
+): number {
   return tests.reduce((total: number, test: Test): number => {
     for (const combination of getOpCombs(test.values.length - 1)) {
       const calculatedResult = combination.reduce((total, operator, index) => {
@@ -46,7 +49,7 @@ function totalPassingTests(tests: Test[], getOpCombs: (length: number) => Operat
 
 function parseInput(): Test[] {
   const input = readInput(2024, 7);
-  return input.split('\n').map(line => {
+  return input.split('\n').map((line) => {
     const [result, values] = line.split(': ');
     return {
       result: parseInt(result.trim()),
@@ -62,7 +65,10 @@ const operatorCombinations = _.memoize((length: number): Operator[][] => {
   return appendUntilLength([], length);
 });
 
-function appendUntilLength(combinations: Operator[][], length: number): Operator[][] {
+function appendUntilLength(
+  combinations: Operator[][],
+  length: number,
+): Operator[][] {
   // Start case
   if (!combinations.length) {
     return appendUntilLength([appendAdd([]), appendMul([])], length);
@@ -71,10 +77,10 @@ function appendUntilLength(combinations: Operator[][], length: number): Operator
   if (combinations[0].length === length) {
     return combinations;
   }
-  return appendUntilLength([
-    ...combinations.map(appendAdd),
-    ...combinations.map(appendMul),
-  ], length);
+  return appendUntilLength(
+    [...combinations.map(appendAdd), ...combinations.map(appendMul)],
+    length,
+  );
 }
 
 function appendAdd(operators: Operator[]) {
@@ -86,24 +92,35 @@ function appendMul(operators: Operator[]) {
 }
 
 // Memoize the combinations for various lengths
-const operatorCombinationsWithConcat = _.memoize((length: number): Operator[][] => {
-  return appendWithConcatUntilLength([], length);
-});
+const operatorCombinationsWithConcat = _.memoize(
+  (length: number): Operator[][] => {
+    return appendWithConcatUntilLength([], length);
+  },
+);
 
-function appendWithConcatUntilLength(combinations: Operator[][], length: number): Operator[][] {
+function appendWithConcatUntilLength(
+  combinations: Operator[][],
+  length: number,
+): Operator[][] {
   // Start case
   if (!combinations.length) {
-    return appendWithConcatUntilLength([appendAdd([]), appendMul([]), appendConcat([])], length);
+    return appendWithConcatUntilLength(
+      [appendAdd([]), appendMul([]), appendConcat([])],
+      length,
+    );
   }
   // Base case
   if (combinations[0].length === length) {
     return combinations;
   }
-  return appendWithConcatUntilLength([
-    ...combinations.map(appendAdd),
-    ...combinations.map(appendMul),
-    ...combinations.map(appendConcat),
-  ], length);
+  return appendWithConcatUntilLength(
+    [
+      ...combinations.map(appendAdd),
+      ...combinations.map(appendMul),
+      ...combinations.map(appendConcat),
+    ],
+    length,
+  );
 }
 
 function appendConcat(operators: Operator[]) {

@@ -1,19 +1,22 @@
-import readInput from "../read-input.ts";
-import { Day } from "../structure-types.ts";
-// @deno-types="npm:@types/lodash"
-import _ from "npm:lodash";
+import readInput from '../read-input.ts';
+import { Day } from '../structure-types.ts';
+
+import _ from 'lodash';
 
 export const day12: Day = {
   '1': part1,
   '2': part2,
-}
+};
 
 function part1(): number {
   const farm = parseInput();
   floodFillRegions(farm);
   buildFences(farm);
-  const regions = _.groupBy(farm.flat(), plot => plot.region)
-  return Object.values(regions).reduce((acc, region) => acc + scoreRegion(region), 0);
+  const regions = _.groupBy(farm.flat(), (plot) => plot.region);
+  return Object.values(regions).reduce(
+    (acc, region) => acc + scoreRegion(region),
+    0,
+  );
 }
 
 function part2(): number {
@@ -21,8 +24,11 @@ function part2(): number {
   floodFillRegions(farm);
   buildFences(farm);
   priceFences(farm);
-  const regions = _.groupBy(farm.flat(), plot => plot.region)
-  return Object.values(regions).reduce((acc, region) => acc + scoreBulkRegion(region), 0);
+  const regions = _.groupBy(farm.flat(), (plot) => plot.region);
+  return Object.values(regions).reduce(
+    (acc, region) => acc + scoreBulkRegion(region),
+    0,
+  );
 }
 
 type Plot = {
@@ -35,8 +41,8 @@ type Plot = {
     s: boolean;
     e: boolean;
     w: boolean;
-  }
-}
+  };
+};
 
 type BulkFencePlot = Plot & {
   fencePrices: {
@@ -44,23 +50,25 @@ type BulkFencePlot = Plot & {
     s: number;
     e: number;
     w: number;
-  }
-}
+  };
+};
 
 type Coords = [number, number];
 
 function parseInput(): Plot[][] {
   const input = readInput(2024, 12);
   // const input = _exampleInput.trim();
-  return input.split('\n').map((line, row) => line.split('').map((char, col): Plot => {
-    return {
-      row,
-      col,
-      plant: char,
-      region: 0,
-      fences: { n: false, e: false, w: false, s: false }
-    };
-  }));
+  return input.split('\n').map((line, row) =>
+    line.split('').map((char, col): Plot => {
+      return {
+        row,
+        col,
+        plant: char,
+        region: 0,
+        fences: { n: false, e: false, w: false, s: false },
+      };
+    }),
+  );
 }
 
 function floodFillRegions(farm: Plot[][]): void {
@@ -77,7 +85,7 @@ function floodFillRegions(farm: Plot[][]): void {
 }
 
 function flood(farm: Plot[][], startPlot: Plot): void {
-  getNeighbors(farm, startPlot).forEach(plot => {
+  getNeighbors(farm, startPlot).forEach((plot) => {
     if (plot.region !== 0) return;
     if (plot.plant !== startPlot.plant) return;
     plot.region = startPlot.region;
@@ -92,7 +100,7 @@ function getNeighbors(farm: Plot[][], plot: Plot): Plot[] {
     farm[row]?.[col - 1],
     farm[row]?.[col + 1],
     farm[row + 1]?.[col],
-  ].filter(plot => plot !== undefined);
+  ].filter((plot) => plot !== undefined);
 }
 
 function buildFences(farm: Plot[][]) {
@@ -117,42 +125,80 @@ function buildFences(farm: Plot[][]) {
 }
 
 function _printFarm(farm: Plot[][]) {
-  console.log(farm.map(row => [
-    row.map(plot => plot.fences.n ? '███' : '   ').join(''),
-    row.map(plot => `${plot.fences.w ? '█' : ' '}${plot.plant}${plot.fences.e ? '█' : ' '}`).join(''),
-    row.map(plot => plot.fences.s ? '███' : '   ').join(''),
-  ].join('\n')
-  ).join('\n'));
+  console.log(
+    farm
+      .map((row) =>
+        [
+          row.map((plot) => (plot.fences.n ? '███' : '   ')).join(''),
+          row
+            .map(
+              (plot) =>
+                `${plot.fences.w ? '█' : ' '}${plot.plant}${plot.fences.e ? '█' : ' '}`,
+            )
+            .join(''),
+          row.map((plot) => (plot.fences.s ? '███' : '   ')).join(''),
+        ].join('\n'),
+      )
+      .join('\n'),
+  );
 }
 
 function _printBulkPriceFarm(farm: BulkFencePlot[][]) {
-  console.log(farm.map(row => [
-    row.map(plot => plot.fences.n ? plot.fencePrices.n ? '\u001b[31m █ \u001b[0m' : ' █ ' : '   ').join(''),
-    row.map(plot => `${plot.fences.w ? plot.fencePrices.w ? '\u001b[31m█\u001b[0m' : '█' : ' '}${plot.plant}${plot.fences.e ? plot.fencePrices.e ? '\u001b[31m█\u001b[0m' : '█' : ' '}`).join(''),
-    row.map(plot => plot.fences.s ? plot.fencePrices.s ? '\u001b[31m █ \u001b[0m' : ' █ ' : '   ').join(''),
-  ].join('\n')
-  ).join('\n'));
+  console.log(
+    farm
+      .map((row) =>
+        [
+          row
+            .map((plot) =>
+              plot.fences.n
+                ? plot.fencePrices.n
+                  ? '\u001b[31m █ \u001b[0m'
+                  : ' █ '
+                : '   ',
+            )
+            .join(''),
+          row
+            .map(
+              (plot) =>
+                `${plot.fences.w ? (plot.fencePrices.w ? '\u001b[31m█\u001b[0m' : '█') : ' '}${plot.plant}${plot.fences.e ? (plot.fencePrices.e ? '\u001b[31m█\u001b[0m' : '█') : ' '}`,
+            )
+            .join(''),
+          row
+            .map((plot) =>
+              plot.fences.s
+                ? plot.fencePrices.s
+                  ? '\u001b[31m █ \u001b[0m'
+                  : ' █ '
+                : '   ',
+            )
+            .join(''),
+        ].join('\n'),
+      )
+      .join('\n'),
+  );
 }
 
 function scoreRegion(region: Plot[]): number {
   const area = region.length;
-  const fences = region.reduce((acc, plot) => acc
-    + +plot.fences.n
-    + +plot.fences.s
-    + +plot.fences.e
-    + +plot.fences.w
-    , 0);
+  const fences = region.reduce(
+    (acc, plot) =>
+      acc + +plot.fences.n + +plot.fences.s + +plot.fences.e + +plot.fences.w,
+    0,
+  );
   return area * fences;
 }
 
 function scoreBulkRegion(region: BulkFencePlot[]): number {
   const area = region.length;
-  const fences = region.reduce((acc, plot) => acc
-    + plot.fencePrices.n
-    + plot.fencePrices.s
-    + plot.fencePrices.e
-    + plot.fencePrices.w
-    , 0);
+  const fences = region.reduce(
+    (acc, plot) =>
+      acc +
+      plot.fencePrices.n +
+      plot.fencePrices.s +
+      plot.fencePrices.e +
+      plot.fencePrices.w,
+    0,
+  );
   return area * fences;
 }
 

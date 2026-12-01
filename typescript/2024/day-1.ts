@@ -1,12 +1,12 @@
-import readInput from "../read-input.ts";
-import { Day } from "../structure-types.ts";
-// @deno-types="npm:@types/lodash"
-import _ from "npm:lodash";
+import readInput from '../read-input.ts';
+import { Day } from '../structure-types.ts';
+
+import _ from 'lodash';
 
 export const day1: Day = {
   '1': part1,
   '2': part2,
-}
+};
 
 function part1(): number {
   const [left, right] = importLists();
@@ -18,7 +18,10 @@ function part1(): number {
   const linesAsMatchedPairs = _.zip(left, right) as [number, number][];
 
   // Total the differences between pairs
-  return linesAsMatchedPairs.reduce((total, [left, right]) => total + Math.abs(left - right), 0);
+  return linesAsMatchedPairs.reduce(
+    (total, [left, right]) => total + Math.abs(left - right),
+    0,
+  );
 }
 
 function part2(): number {
@@ -38,10 +41,7 @@ function importLists(): [number[], number[]] {
   const input = readInput(2024, 1);
   // get each line as [number, number]
   const lines = input.trim().split('\n');
-  const linesAsNumberPairs = lines.map(
-    line => line.split(/\s+/)
-      .map(Number)
-  );
+  const linesAsNumberPairs = lines.map((line) => line.split(/\s+/).map(Number));
   // Split the left and right numbers into groups
   const [left, right] = _.unzip(linesAsNumberPairs);
   return [left, right];

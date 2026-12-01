@@ -1,12 +1,12 @@
-import readInput from "../read-input.ts";
-import { Day } from "../structure-types.ts";
-// @deno-types="npm:@types/lodash"
-import _ from "npm:lodash";
+import readInput from '../read-input.ts';
+import { Day } from '../structure-types.ts';
+
+import _ from 'lodash';
 
 export const day5: Day = {
   '1': part1,
   '2': part2,
-}
+};
 
 function part1(): number {
   const [lists, sortedLists] = parseInput();
@@ -26,7 +26,10 @@ function parseInput(): [number[][], number[][]] {
   const input = readInput(2024, 5);
   const [orderingInput, listsInput] = input.split('\n\n');
   const ordering = buildOrdering(orderingInput.trim().split('\n'));
-  const lists = listsInput.trim().split('\n').map(line => line.split(',').map(Number));
+  const lists = listsInput
+    .trim()
+    .split('\n')
+    .map((line) => line.split(',').map(Number));
   const sortedLists = lists.map((list) => {
     return [...list].sort((a, b) => {
       if (ordering.before[a]?.has(b)) {
@@ -49,13 +52,13 @@ function parseInput(): [number[][], number[][]] {
 type Ordering = {
   // each entry lists all the numbers that must come before it
   before: {
-    [key: number]: Set<number>,
-  },
+    [key: number]: Set<number>;
+  };
   // each entry lists all the numbers that must come after it
   after: {
-    [key: number]: Set<number>,
-  },
-}
+    [key: number]: Set<number>;
+  };
+};
 
 function buildOrdering(input: string[]): Ordering {
   const ordering: Ordering = {
