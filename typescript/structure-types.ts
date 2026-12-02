@@ -1,12 +1,9 @@
-export type Part = () =>
-  | number
-  | string
-  | bigint
-  | Promise<number | string | bigint>;
+export type Part = (input: string) => number | bigint;
 
 export type Day = {
-  "1": Part;
-  "2": Part;
+  '1'?: Part;
+  '2'?: Part;
+  both?: (input: string) => [number | bigint, number | bigint];
 };
 
 export type Year = {

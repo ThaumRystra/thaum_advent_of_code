@@ -1,18 +1,20 @@
-import readInput from '../read-input.ts';
 import { Day } from '../structure-types.ts';
 
 export const day2: Day = {
   '1': part1,
   '2': part2,
+  both: both,
 };
 
-function part1(): number {
-  const input = parseInput();
+function both(input: string): [number, number] {
+  return [part1(input), part2(input)];
+}
+
+function part1(input: string): number {
   return followWaypoints(input);
 }
 
-function part2(): number {
-  const input = parseInput();
+function part2(input: string): number {
   const counts = {
     r: 0,
     o: 0,
@@ -46,10 +48,6 @@ function bestColor(current: Color, counts: typeof colors) {
     if (currentIndex < 0) currentIndex += 6;
     if (currentIndex === startIndex) return null;
   }
-}
-
-function parseInput() {
-  return readInput(2026, 2);
 }
 
 function followWaypoints(input: string) {

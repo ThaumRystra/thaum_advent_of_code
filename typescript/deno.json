@@ -1,7 +1,5 @@
 {
-  "tasks": {
-    "dev": "deno run --watch main.ts"
-  },
+  "tasks": {},
   "imports": {
     "@types/lodash": "npm:@types/lodash@^4.17.13",
     "dtk-z3-solver-deno-v2": "npm:dtk-z3-solver-deno-v2@^0.1.4",

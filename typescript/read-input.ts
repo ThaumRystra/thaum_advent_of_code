@@ -1,7 +1,7 @@
 export default function readInput(
-  year: number,
-  day: number,
-  example?: 'example',
+  year: string | number,
+  day: string | number,
+  example?: boolean,
 ): string {
   const decoder = new TextDecoder('utf-8');
   return decoder
