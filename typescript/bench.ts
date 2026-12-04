@@ -1,11 +1,11 @@
 import readInput from './read-input.ts';
 
-import { day2 } from './2026/day-2.ts';
-const input = readInput('2026', '2');
+import { day4 } from './2026/day-4.ts';
+const input = readInput('2026', '4');
 
 Deno.bench({
-  name: '2026 day 2',
+  name: '2026 day 4',
   fn() {
-    day2.both!(input);
+    day4.both!(input);
   },
 });
