@@ -27,17 +27,13 @@ function part1(input: string): number {
 
 function part2(input: string): number {
   const buttons = parseInput(input);
-  const nextNumOnPress = new Map<string, number>();
   const numbers = new Set([0]);
   const clickNextButtons = (current: number) => {
     for (const button of buttons) {
-      const key = `${button.name}:${current}`;
-      if (nextNumOnPress.has(key)) continue;
       let result = button(current);
       if (result.toString().length > 4) {
         result = current;
       }
-      nextNumOnPress.set(key, result);
       if (!numbers.has(result)) {
         numbers.add(result);
         clickNextButtons(result);
@@ -51,7 +47,41 @@ function part2(input: string): number {
 }
 
 function both(input: string): [number, number] {
-  return [part1(input), part2(input)];
+  const buttons = parseInput(input);
+  const numbers1 = new Set([0]);
+
+  for (let i = 0; i < buttons.length; i++) {
+    for (let j = 0; j < buttons.length; j++) {
+      for (let k = 0; k < buttons.length; k++) {
+        let current = 0;
+        current = buttons[i](current);
+        current = buttons[j](current);
+        current = buttons[k](current);
+        numbers1.add(current);
+      }
+    }
+  }
+
+  let part1 = 0;
+  numbers1.forEach((num) => (part1 += num));
+
+  const numbers = new Set([0]);
+  const clickNextButtons = (current: number) => {
+    for (const button of buttons) {
+      let result = button(current);
+      if (result.toString().length > 4) {
+        result = current;
+      }
+      if (!numbers.has(result)) {
+        numbers.add(result);
+        clickNextButtons(result);
+      }
+    }
+  };
+  clickNextButtons(0);
+  let part2 = 0;
+  numbers.forEach((num) => (part2 += num));
+  return [part1, part2];
 }
 
 function parseInput(input: String): ((current: number) => number)[] {
