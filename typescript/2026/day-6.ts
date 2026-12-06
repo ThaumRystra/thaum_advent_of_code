@@ -6,13 +6,7 @@ export const day6: Day = {
   both,
 };
 
-function getNextSpot(row: number, col: number, length: number) {
-  if (col <= length - 2) return { row, col: col + 1 };
-  if (row <= length - 2) return { row: row + 1, col: 0 };
-  return null;
-}
-
-function part1(input: string): number {
+function part1(input: string): string {
   const map = parseInput(input);
   const corners: string[] = [];
   for (const label in map) {
@@ -38,11 +32,16 @@ function part1(input: string): number {
     });
     toFillNext = nextSet;
   }
-  return Number.parseInt(lastFilled);
+  return lastFilled;
 }
 
 function part2(input: string): string {
   const map = parseInput(input);
+  const grid = solveGrid(map);
+  return getTransformed(grid);
+}
+
+function solveGrid(map: ReturnType<typeof parseInput>) {
   const nodes = Object.keys(map);
   const corners = new Set<string>();
   const edges = new Set<string>();
@@ -59,6 +58,11 @@ function part2(input: string): string {
   const grid: (Node | null)[][] = Array.from({ length }, () =>
     Array(length).fill(null),
   );
+  const getNextSpot = (row: number, col: number, length: number) => {
+    if (col <= length - 2) return { row, col: col + 1 };
+    if (row <= length - 2) return { row: row + 1, col: 0 };
+    return null;
+  };
   // Backtacking algo to attempt to fill in map
   const fillBlock = (
     row: number,
@@ -107,6 +111,11 @@ function part2(input: string): string {
     return false;
   };
   fillBlock(0, 0, new Set(nodes));
+  return grid;
+}
+
+function getTransformed(grid: ReturnType<typeof solveGrid>) {
+  const length = grid.length;
   const idLocations: [number, number][] = [];
   grid.forEach((row, r) => {
     row.forEach((node, c) => {
@@ -168,7 +177,14 @@ function part2(input: string): string {
   return transformedLocations.at(-1)?.join(',') ?? '??';
 }
 
-function both(input: string): [number, number] {}
+function both(input: string): [string, string] {
+  const map = parseInput(input);
+  const grid = solveGrid(map);
+  const mid = Math.floor(grid.length / 2);
+  const part1 = grid[mid][mid]?.label ?? '?';
+  const part2 = getTransformed(grid);
+  return [part1, part2];
+}
 
 type Node = {
   label: string;

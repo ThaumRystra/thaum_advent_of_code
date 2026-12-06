@@ -3,7 +3,9 @@ export type Part = (input: string) => string | number | bigint;
 export type Day = {
   '1'?: Part;
   '2'?: Part;
-  both?: (input: string) => [number | bigint, number | bigint];
+  both?: (
+    input: string,
+  ) => [string | number | bigint, string | number | bigint];
 };
 
 export type Year = {
