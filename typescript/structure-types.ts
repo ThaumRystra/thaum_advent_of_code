@@ -1,4 +1,4 @@
-export type Part = (input: string) => number | bigint;
+export type Part = (input: string) => string | number | bigint;
 
 export type Day = {
   '1'?: Part;
