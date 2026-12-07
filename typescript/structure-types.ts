@@ -1,4 +1,6 @@
-export type Part = (input: string) => string | number | bigint;
+export type Part = (
+  input: string,
+) => string | number | bigint | Promise<string>;
 
 export type Day = {
   '1'?: Part;

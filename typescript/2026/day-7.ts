@@ -1,4 +1,5 @@
 import { Day } from '../structure-types.ts';
+import { init } from 'dtk-z3-solver-deno-v2';
 
 export const day7: Day = {
   '1': part1,
@@ -7,127 +8,98 @@ export const day7: Day = {
 };
 
 function part1(input: string): string {
-  const clues = parseInput(input);
-  const graph: DepNode[] = [];
-  const nodesByLabel: Record<string, DepNode> = {};
-  for (const clue of clues) {
-    const node = {
-      data: clue,
-      deps:
-        clue.type === 'at'
-          ? []
-          : clue.type === 'between'
-            ? [clue.left, clue.right]
-            : [clue.fromLabel],
-    };
-    nodesByLabel[clue.label] = node;
-    graph.push(node);
+  const constraints = parseInput(input);
+  const graph: Constraint[] = [];
+  const nodesByLabel: Record<string, Constraint> = {};
+  for (const constraint of constraints) {
+    nodesByLabel[constraint.label] = constraint;
+    graph.push(constraint);
   }
-  const solveNode = (node: DepNode) => {
+  const solveNode = (node: Constraint) => {
     if (!node) throw 'expected node, got ' + node;
     for (const dep of node.deps) {
       solveNode(nodesByLabel[dep]);
     }
-    if (node.data.type === 'at') {
+    if (node.type === 'at') {
       return;
     }
-    if (node.data.type === 'between') {
-      const left = nodesByLabel[node.data.left].data;
-      const right = nodesByLabel[node.data.right].data;
-      node.data.x = Math.floor((left.x! + right.x!) / 2);
-      node.data.y = Math.floor((left.y! + right.y!) / 2);
+    if (node.type === 'between') {
+      const left = nodesByLabel[node.left];
+      const right = nodesByLabel[node.right];
+      node.x = Math.floor((left.x! + right.x!) / 2);
+      node.y = Math.floor((left.y! + right.y!) / 2);
     }
-    if (node.data.type === 'from') {
-      const from = nodesByLabel[node.data.fromLabel].data;
-      node.data.x = from.x! + node.data.deltaX;
-      node.data.y = from.y! + node.data.deltaY;
+    if (node.type === 'from') {
+      const from = nodesByLabel[node.fromLabel];
+      node.x = from.x! + node.deltaX;
+      node.y = from.y! + node.deltaY;
     }
   };
   const shovel = nodesByLabel['SHOVEL'];
   solveNode(shovel);
 
-  return `${shovel.data.x},${shovel.data.y}`;
+  return `${shovel.x},${shovel.y}`;
 }
 
-function part2(input: string): string {
-  const clues = parseInput(input);
-  const graph: DepNode[] = [];
-  const nodesByLabel: Record<string, DepNode> = {};
-  for (const clue of clues) {
-    const node = {
-      data: clue,
-      deps:
-        clue.type === 'at'
-          ? []
-          : clue.type === 'between'
-            ? [clue.left, clue.right]
-            : [clue.fromLabel],
-    };
-    if (nodesByLabel[clue.label]) {
-      // TODO if we try to add the same label twice, rotate the constraint until we find
-      // a label that is not yet defined, 'from' gets inverted, 'between' gets rotated to a new
-      // constraint called 'after' that takes two points and makes the third one such that a -> b -> c
-      // is a straight line with equal gaps
-      console.log(clue);
-    }
-    nodesByLabel[clue.label] = node;
-    graph.push(node);
-  }
-  const missingDeps = new Set<string>();
-  const solveNode = (node: DepNode) => {
-    if (node.data.x && node.data.y) return;
-    for (const dep of node.deps) {
-      const depNode = nodesByLabel[dep];
-      if (!depNode) {
-        missingDeps.add(dep);
-        continue;
-      }
-      solveNode(nodesByLabel[dep]);
-    }
-    if (node.data.type === 'at') {
-      return;
-    }
-    if (node.data.type === 'between') {
-      const left = nodesByLabel[node.data.left]?.data ?? { x: NaN, y: NaN };
-      const right = nodesByLabel[node.data.right]?.data ?? { x: NaN, y: NaN };
-      node.data.x = Math.floor((left.x! + right.x!) / 2);
-      node.data.y = Math.floor((left.y! + right.y!) / 2);
-    }
-    if (node.data.type === 'from') {
-      const from = nodesByLabel[node.data.fromLabel]?.data ?? {
-        x: NaN,
-        y: NaN,
-      };
-      node.data.x = from.x! + node.data.deltaX;
-      node.data.y = from.y! + node.data.deltaY;
-    }
-  };
+const { Context } = await init();
+// @ts-expect-error Z3 types aren't working
+const { Solver, Real } = new Context('main');
 
-  let lowest;
-  for (const node of graph) {
-  }
+async function part2(input: string): Promise<string> {
+  const constraints = parseInput(input);
 
-  for (const node of graph) {
-    if (node) solveNode(node);
-    if (!Number.isNaN(node.data.x)) {
-      // console.log(`${node.data.x},${node.data.y}`);
+  const makeCoords = (label: string) => [
+    Real.const(label + ':x'),
+    Real.const(label + ':y'),
+  ];
+  const target = 'X';
+
+  const solver = new Solver();
+  for (const constraint of constraints) {
+    const [x, y] = makeCoords(constraint.label);
+    if (constraint.type === 'at') {
+      solver.add(x.eq(constraint.x));
+      solver.add(y.eq(constraint.y));
+    } else if (constraint.type === 'from') {
+      const [xFrom, yFrom] = makeCoords(constraint.fromLabel);
+      solver.add(x.eq(xFrom.add(constraint.deltaX)));
+      solver.add(y.eq(yFrom.add(constraint.deltaY)));
+    } else if (constraint.type === 'between') {
+      const [leftX, leftY] = makeCoords(constraint.left);
+      const [rightX, rightY] = makeCoords(constraint.right);
+      solver.add(x.mul(2).eq(leftX.add(rightX)));
+      solver.add(y.mul(2).eq(leftY.add(rightY)));
     }
   }
-  console.log(missingDeps);
+  const status = await solver.check();
 
-  return '';
+  if (status === 'sat') {
+    const model = solver.model();
+    console.log('Solution found:');
+    const [x, y] = makeCoords(target);
+    return `${model.eval(x).toString()},${model.eval(y).toString()}`;
+  } else {
+    throw 'No solution exists';
+  }
 }
 
-function both(input: string): [string, string] {}
+function both(_input: string): [string, string] {
+  return ['', ''];
+}
 
-type DepNode = {
-  data: NodeData;
+type Constraint = {
+  label: string;
+  x?: number;
+  y?: number;
   deps: string[];
-};
+} & (
+  | { type: 'at'; x: number; y: number }
+  | { type: 'from'; deltaX: number; deltaY: number; fromLabel: string }
+  | { type: 'between'; left: string; right: string }
+  | { type: 'line' | 'backLine'; first: string; second: string }
+);
 
-type NodeData = ReturnType<typeof parseInput>[number];
-
-function parseInput(input: string) {
+function parseInput(input: string): Constraint[] {
   return input
     .trim()
     .split(/\r?\n|\r/)
@@ -135,29 +107,37 @@ function parseInput(input: string) {
       line = line.trim();
       const matchAt = line.match(/(\w+) is at (\d+),(\d+)/);
       if (matchAt) {
-        const [str, label, x, y] = matchAt;
+        const [_str, label, x, y] = matchAt;
         return {
           label,
           x: Number.parseInt(x),
           y: Number.parseInt(y),
           type: 'at' as const,
+          deps: [],
         };
       }
       const matchFrom = line.match(/(\w+) is \+?(-?\d+),\+?(-?\d+) from (\w+)/);
       if (matchFrom) {
-        const [str, label, x, y, fromLabel] = matchFrom;
+        const [_str, label, x, y, fromLabel] = matchFrom;
         return {
           label,
           deltaX: Number.parseInt(x),
           deltaY: Number.parseInt(y),
           fromLabel,
           type: 'from' as const,
+          deps: [fromLabel],
         };
       }
       const matchBetween = line.match(/(\w+) is between (\w+) and (\w+)/);
       if (matchBetween) {
-        const [str, label, left, right] = matchBetween;
-        return { label, left, right, type: 'between' as const };
+        const [_str, label, left, right] = matchBetween;
+        return {
+          label,
+          left,
+          right,
+          type: 'between' as const,
+          deps: [left, right],
+        };
       }
       throw new Error('Not matched ' + line);
     });
