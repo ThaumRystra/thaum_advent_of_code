@@ -1,6 +1,6 @@
 import readInput from './read-input.ts';
 
-const DAY = '6';
+const DAY = '7';
 
 const day = (await import(`./2026/day-${DAY}.ts`))[`day${DAY}`];
 const input = readInput('2026', DAY);
